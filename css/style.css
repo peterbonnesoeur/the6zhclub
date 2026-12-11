@@ -443,3 +443,51 @@ html:not(.dev-studio) .studio-open, html:not(.dev-studio) .studio, html:not(.dev
 .result__follow { margin: 14px 0 0; font: 500 .85rem/1.4 Inter, sans-serif; color: var(--muted); }
 .result__follow a { color: var(--ink); }
 .result__pb { margin: 0 6px 6px 0; }
+
+/* ===== game: A, with more style ===== */
+.game { --lap: 0; background: #0D0D0B; border-color: #2B2A26; isolation: isolate; }
+.game__sun { position: absolute; left: 50%; bottom: -380px; width: max(140%, 640px); aspect-ratio: 1; transform: translateX(-50%) translateY(calc((1 - var(--lap)) * 18%)); border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 12%, transparent) 55%, transparent 72%);
+  opacity: calc(.25 + var(--lap) * .75); pointer-events: none; z-index: -1; transition: transform 1.2s cubic-bezier(.22,1,.36,1), opacity 1.2s; }
+.game::before { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; z-index: -1; opacity: .35;
+  background: repeating-linear-gradient(to bottom, transparent 0 22px, rgba(236,232,223,.07) 22px 23px); mask: linear-gradient(transparent, #000 60%); -webkit-mask: linear-gradient(transparent, #000 60%); }
+.hud { border-color: #2B2A26; }
+.hud__clock b { font-size: 1.9rem; text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+/* steps = lanes with a lap line */
+.steps { position: relative; border-color: #2B2A26; }
+.steps::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 3px; width: calc(var(--lap) * 100%); background: var(--accent); transition: width .6s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 12px var(--accent); }
+.steps span { display: flex; gap: 8px; justify-content: center; align-items: baseline; padding: 10px 4px; border-color: #2B2A26; }
+.steps span i { font: 800 .9rem/1 Archivo, sans-serif; font-stretch: 75%; font-style: normal; letter-spacing: 0; opacity: .6; }
+.steps span.is-on { background: transparent; color: var(--ink); }
+.steps span.is-on i { color: var(--accent); opacity: 1; }
+.steps span.is-done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--accent); }
+/* giant outlined station number behind the stage */
+.stage { position: relative; }
+.game .stage::before { position: absolute; right: 4%; top: 2%; font: 800 clamp(7rem, 22vw, 15rem)/.8 Archivo, sans-serif; font-stretch: 62%; color: transparent; -webkit-text-stroke: 1.5px rgba(236,232,223,.14); pointer-events: none; z-index: 0; }
+.game[data-step="intro"] .stage::before { content: "05:45"; }
+.game[data-step="0"] .stage::before { content: "01"; }
+.game[data-step="1"] .stage::before { content: "02"; }
+.game[data-step="2"] .stage::before { content: "03"; }
+.game[data-step="3"] .stage::before { content: "04"; }
+.stage > * { position: relative; z-index: 1; }
+.st__title { font-size: clamp(2.2rem, 6.4vw, 3.8rem); line-height: .86; }
+/* stickers: callout + badges, slightly tilted like the club's flyers */
+.callout { transform: translate(-50%, -50%) rotate(-4deg) scale(.6); box-shadow: 6px 6px 0 #0D0D0B; border-radius: 2px; padding: 8px 26px 4px; font-size: clamp(3rem, 12vw, 6.4rem); }
+@keyframes callout { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(.5); } 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1.05); } 75% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) rotate(-4deg) scale(.96); } }
+.result__pb { transform: rotate(-3deg); border-radius: 2px; box-shadow: 3px 3px 0 #0D0D0B; font-family: Archivo, sans-serif; font-stretch: 75%; font-weight: 800; font-size: .85rem; }
+.result__pb + .result__pb { transform: rotate(2deg); background: var(--ink); color: var(--bg); }
+.challenge { transform: rotate(-1deg); background: #0D0D0B; }
+/* buttons: hard offset shadow, press = push in */
+.game .gbtn { border-color: rgba(236,232,223,.55); border-radius: 2px; box-shadow: 4px 4px 0 rgba(236,232,223,.14); transition: transform .08s, box-shadow .08s; }
+.game .gbtn--go { box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, #000); }
+.game .gbtn:active, .game .gbtn.is-press { transform: translate(3px, 3px); box-shadow: 1px 1px 0 rgba(236,232,223,.14); }
+/* result */
+.result__split { font-size: clamp(5rem, 16vw, 9rem); line-height: .8; text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent); font-variant-numeric: tabular-nums; }
+.result__verdict { font-size: clamp(2rem, 5vw, 3rem); }
+.grades div { background: transparent; border: 1px solid #2B2A26; border-radius: 2px; position: relative; font-size: 1.6rem; }
+.grades div::before { position: absolute; left: 6px; top: 4px; font: 700 .55rem Inter, sans-serif; letter-spacing: .1em; color: var(--muted); }
+.grades div:nth-child(1)::before { content: "01"; } .grades div:nth-child(2)::before { content: "02"; } .grades div:nth-child(3)::before { content: "03"; } .grades div:nth-child(4)::before { content: "04"; }
+.result canvas { border-color: #2B2A26; box-shadow: 0 24px 60px rgba(0,0,0,.5); transform: rotate(1.5deg); }
+@media (prefers-reduced-motion: reduce) { .game__sun, .steps::after { transition: none; } }
+.game[data-step="intro"] .stage::before { content: none; }
+@media (max-width: 640px) { .steps span { flex-direction: column; gap: 2px; align-items: center; font-size: .58rem; letter-spacing: .08em; } }

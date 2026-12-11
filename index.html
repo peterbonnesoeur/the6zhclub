@@ -8,6 +8,14 @@
   <title>THE 6:ZH CLUB — #SpeedUpYourSunrise · Zürich Tuesday 06:15 run club</title>
   <meta name="claude:search" content="Prototype website for a Zürich early-morning run club: live countdown to the next Tuesday run, sunrise-gap chart, meeting-point map, community links and a mobile micro-game. Includes a design studio with a color picker and exports for theme CSS, tokens and social posters. Black-and-white style built around the club logo, with a vector street map of real Tuesday routes and Strava-orange route lines." />
   <meta name="description" content="Free social run every Tuesday at 06:15 from Bürkliplatz, Zürich. ±6 km at 6:00–6:30 /km, finishing with coffee & Gipfeli at JUNG Schanzengraben." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="THE 6:ZH CLUB" />
+  <meta property="og:title" content="THE 6:ZH CLUB · #SpeedUpYourSunrise" />
+  <meta property="og:description" content="Free 6 km social run every Tuesday at 6:15am from Bürkliplatz, Zürich. Coffee after at JUNG. Can you get out the door by 06:02?" />
+  <meta property="og:image" content="https://the6zhclub.com/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="THE 6:ZH CLUB — #SpeedUpYourSunrise" />
   <meta property="og:description" content="Every Tuesday 06:15 · Bürkliplatz, Zürich · ±6 km · free, no sign-up." />
@@ -204,7 +212,7 @@
       </div>
     </div>
     <ul class="groups" aria-label="Community groups">
-      <li>marathon prep</li><li>trail running</li><li>cycling</li><li>lake zürich ice baths</li><li>xc skiing</li>
+      <li>marathon prep</li><li>trail running</li><li>lake zürich ice baths</li>
     </ul>
     <!-- Real feed slot: set CONFIG.beholdUrl in js/app.js to a Behold.so JSON feed and this grid fills itself. -->
     <div id="ig-grid" class="ig-grid" hidden></div>
@@ -233,13 +241,14 @@
       </div>
 
       <div class="steps" aria-hidden="true">
-        <span data-step="0">alarm</span><span data-step="1">espresso</span><span data-step="2">carbs</span><span data-step="3">door</span>
+        <span data-step="0"><i>01</i>alarm</span><span data-step="1"><i>02</i>espresso</span><span data-step="2"><i>03</i>carbs</span><span data-step="3"><i>04</i>door</span>
       </div>
 
       <div class="stage" id="g-stage" aria-live="polite">
         <!-- filled by game.js -->
       </div>
       <div class="callout" id="g-callout" aria-hidden="true"></div>
+      <div class="game__sun" aria-hidden="true"></div>
     </div>
   </div>
 </section>

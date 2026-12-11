@@ -261,37 +261,62 @@
   }
 
   /* ---------- game story (05:45 → out the door) ---------- */
+  function sticker(ctx, text, x, y, px, bg, fg, rot) {
+    plain(ctx); cond(ctx, px, 'Archivo'); try { ctx.fontStretch = 'condensed'; } catch (e) {}
+    var w = ctx.measureText(text).width, padX = px * 0.42, h = px * 1.2;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(8, 8, w + padX * 2, h);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w + padX * 2, h);
+    ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, padX, h / 2 + px * 0.05);
+    ctx.restore(); ctx.textBaseline = 'alphabetic';
+    return w + padX * 2;
+  }
   function gameStory(r) {
     var c = colors(), W = 1080, H = 1920, M = 72;
     var cv = canvas(W, H), ctx = cv.getContext('2d');
     return ready(c).then(function () {
       ctx.fillStyle = c.dark; ctx.fillRect(0, 0, W, H);
-      var list = pickRoutes('all');
-      if (list.length) { ctx.globalAlpha = 0.18; drawTrails(ctx, list, fitBox(routeBox(list), M, 620, W - 2 * M, 900), c, false); ctx.globalAlpha = 1; }
+      // sunrise glow + track lanes at the bottom
+      var g = ctx.createRadialGradient(W / 2, H + 260, 60, W / 2, H + 260, 1100);
+      g.addColorStop(0, c.accent); g.addColorStop(0.35, /^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent + '88' : 'rgba(252,76,2,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.85; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      for (var i = 0; i < 9; i++) { ctx.fillStyle = 'rgba(236,232,223,' + (0.03 + i * 0.012) + ')'; ctx.fillRect(0, 1180 + i * 70, W, 2); }
+      // giant outline 05:45 behind everything
+      cond(ctx, 520, 'Archivo'); ctx.strokeStyle = 'rgba(236,232,223,.08)'; ctx.lineWidth = 3; ctx.strokeText('05:45', M - 20, 1060);
+
       logo(ctx, M, M, 104, c.bone);
       caps(ctx, '05:45 → out the door', W - M, M + 34, 22, c.muted, 'right');
-      caps(ctx, 'Door split', M, 430, 24, c.accent);
-      cond(ctx, 300, c.display); ctx.fillStyle = c.accent; ctx.fillText(r.split.toFixed(2) + 's', M - 6, 700);
-      if (r.pb) caps(ctx, 'New personal best', M, 770, 26, c.bone);
-      var px = fit(ctx, r.verdict, W - 2 * M, 130, c.display);
+      caps(ctx, 'a game by @the6zhclub', W - M, M + 70, 22, c.muted, 'right');
+
+      caps(ctx, 'Door split', M, 420, 26, c.accent);
+      ctx.save(); ctx.shadowColor = c.accent; ctx.shadowBlur = 60;
+      cond(ctx, 380, c.display); ctx.fillStyle = c.accent; ctx.fillText(r.split.toFixed(2) + 's', M - 10, 760); ctx.restore();
+      var sx = M;
+      if (r.pb) sx += sticker(ctx, 'NEW PB', sx, 800, 54, c.bone, c.ink, -0.05) + 24;
+      sticker(ctx, 'BEAT MY TIME', sx, 812, 54, c.accent, c.accentInk, 0.035);
+
+      var px = Math.min(fit(ctx, r.verdict, W - 2 * M, 150, c.display), 150);
       cond(ctx, px, c.display); ctx.fillStyle = c.bone;
-      wrap(ctx, r.verdict, M - 4, 1240, W - 2 * M, px * 0.95, px, c.display);
-      var gw = (W - 2 * M - 3 * 16) / 4;
-      r.grades.forEach(function (g, i) {
-        var x = M + i * (gw + 16);
-        ctx.strokeStyle = 'rgba(236,232,223,.25)'; ctx.lineWidth = 2; ctx.strokeRect(x, 1430, gw, 150);
-        plain(ctx); ctx.textAlign = 'center'; ctx.font = '56px sans-serif'; ctx.fillStyle = c.bone; ctx.fillText(g.icon, x + gw / 2, 1500);
-        cond(ctx, 56, c.display); ctx.fillStyle = g.grade === 'A' ? c.accent : c.bone; ctx.fillText(g.grade, x + gw / 2, 1562); ctx.textAlign = 'left';
+      wrap(ctx, r.verdict, M - 4, 1130, W - 2 * M, px * 0.92, px, c.display);
+
+      // results sheet: 01 ALARM ........ A
+      var names = ['Alarm', 'Espresso', 'Carbs', 'Door'];
+      r.grades.forEach(function (gr, i) {
+        var y = 1270 + i * 96;
+        ctx.fillStyle = 'rgba(236,232,223,.14)'; ctx.fillRect(M, y + 30, W - 2 * M, 1.5);
+        cond(ctx, 44, 'Archivo'); ctx.fillStyle = i < 4 ? c.accent : c.bone; ctx.fillText('0' + (i + 1), M, y);
+        plain(ctx); ctx.font = '600 30px Inter'; ctx.letterSpacing = '5px'; ctx.fillStyle = c.bone; ctx.fillText(names[i].toUpperCase(), M + 110, y - 4); ctx.letterSpacing = '0px';
+        cond(ctx, 76, 'Archivo'); ctx.textAlign = 'right'; ctx.fillStyle = gr.grade === 'A' ? c.accent : c.bone; ctx.fillText(gr.grade, W - M, y + 8); ctx.textAlign = 'left';
       });
       [['Caffeine', r.caf], ['Carbs', r.carb], ['Stomach', r.stom]].forEach(function (b, i) {
-        var y = 1660 + i * 50;
-        caps(ctx, b[0], M, y, 20, c.muted);
-        ctx.fillStyle = 'rgba(236,232,223,.12)'; ctx.fillRect(300, y - 14, 708, 8);
-        ctx.fillStyle = c.accent; ctx.fillRect(300, y - 14, 708 * b[1] / 100, 8);
+        var x = M + i * ((W - 2 * M + 30) / 3), w = (W - 2 * M - 60) / 3, y = 1690;
+        caps(ctx, b[0], x, y, 18, c.muted);
+        ctx.fillStyle = 'rgba(236,232,223,.14)'; ctx.fillRect(x, y + 16, w, 8);
+        ctx.fillStyle = c.bone; ctx.fillRect(x, y + 16, w * Math.max(0, b[1]) / 100, 8);
       });
-      caps(ctx, 'Beat my time · play at the6zhclub.com', M, H - M - 40, 22, c.bone);
-      caps(ctx, '@the6zhclub · #SpeedUpYourSunrise', M, H - M, 22, c.muted);
-      vignette(ctx, W, H, 0.4); grain(ctx, W, H, 0.22);
+      caps(ctx, 'Play at the6zhclub.com', M, H - M, 24, c.bone);
+      caps(ctx, '#SpeedUpYourSunrise', W - M, H - M, 22, c.bone, 'right');
+      vignette(ctx, W, H, 0.35); grain(ctx, W, H, 0.22);
       return cv;
     });
   }

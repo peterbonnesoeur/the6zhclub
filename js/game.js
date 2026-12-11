@@ -54,6 +54,10 @@
     document.querySelectorAll('.steps span').forEach(function (sp, i) {
       sp.classList.toggle('is-on', i === S.step); sp.classList.toggle('is-done', i < S.step || S.done);
     });
+    // drives the station numeral, the lap line and the sunrise glow (css)
+    var st = S.done ? 'done' : S.t0 ? String(S.step) : 'intro';
+    if (game.dataset.step !== st) game.dataset.step = st;
+    game.style.setProperty('--lap', S.done ? 1 : S.t0 ? Math.min(1, (S.step + 0.5) / 4) : 0);
     var tram = document.querySelector('.tram');
     if (tram) tram.style.left = (105 - Math.min(1, Math.max(0, (e - 8) / 18)) * 150) + '%';
   }
@@ -264,6 +268,11 @@
       '<div class="st__row" style="margin-top:10px"><button class="gbtn" data-act="copy" type="button">Copy challenge link</button><button class="gbtn" data-act="again" type="button">Run it back ↺</button></div>' +
       '<p class="result__follow">Tag <b>@the6zhclub</b> in your story. <a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Follow us on Instagram ↗</a></p>' +
       '</div><div id="story-slot"></div></div>');
+    var sEl = stage.querySelector('.result__split');
+    if (sEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var t0 = performance.now();
+      (function roll(now) { var k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); sEl.textContent = (split * e).toFixed(2) + 's'; if (k < 1) requestAnimationFrame(roll); })(t0);
+    }
     var cvP = NS.poster.gameStory(r).then(function (cv) { var slot = $('#story-slot'); if (slot) slot.appendChild(cv); return cv; });
     handlers.share = function () { cvP.then(function (cv) { return NS.poster.deliver(cv, '6zh-door-split.png', text, true); }).then(function (res) { if (res === 'downloaded') NS.toast('Saved: post it to your story'); }); };
     handlers.save = function () { cvP.then(function (cv) { return NS.poster.deliver(cv, '6zh-door-split.png', text, false); }).then(function () { NS.toast('PNG saved'); }); };
