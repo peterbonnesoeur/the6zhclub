@@ -47,8 +47,12 @@
     $('#ticket-title').textContent = run.title;
     var note = run.note;
     if (!note && run.skipped.length) note = 'Holiday break before this one. Enjoy the rest.';
-    var s = T.sunFor(run.start), gap = Math.round((s.rise - run.start) / 60000);
-    var sunTxt = gap > 0 ? 'Sunrise ' + T.hm(s.rise) + ': <b>bring a light</b>.' : 'Sun up at ' + T.hm(s.rise) + '. Sunglasses optional.';
+    var lt = T.light(run.start);
+    var sunTxt = lt.state === 'dark' ? 'First light ' + T.hm(lt.civil) + ': <b>bring a headlamp</b>.'
+      : lt.state === 'dawn' ? 'Sunrise ' + T.hm(lt.rise) + ': we run into the dawn.'
+      : 'Sun up at ' + T.hm(lt.rise) + '. Sunglasses optional.';
+    $('#lamp-badge').hidden = !lt.headlamp;
+    root.dataset.headlamp = lt.headlamp ? 'on' : 'off';
     $('#ticket-note').innerHTML = (note ? note + ' ' : '') + sunTxt;
     $('#hero-status').textContent = run.live ? 'On the road right now · Bürkliplatz → @JUNG' : 'Zürich · Tuesdays · free';
   }
@@ -84,13 +88,13 @@
 
   /* ---------- sunrise gap ---------- */
   function renderSun() {
-    var s = T.sunFor(run.start), gap = Math.round((s.rise - run.start) / 60000);
+    var lt = T.light(run.start), s = lt, gap = lt.gap;
     $('#sun-rise').textContent = T.hm(s.rise);
     $('#sun-civil').textContent = T.hm(s.civil);
     if (gap > 0) {
       $('#sun-gap').textContent = gap + ' min';
       $('#sun-gap-label').textContent = 'of darkness before sunrise on ' + fmtDate(run.start, { weekday: 'long', day: 'numeric', month: 'short' }) + '.';
-      $('#sun-tip').textContent = gap > 45 ? '🔦 Headlamp season. Wear something reflective; the lakefront is dark until ' + T.hm(s.civil) + '.' : '🌅 You might catch the sunrise over the lake mid-run.';
+      $('#sun-tip').textContent = lt.headlamp ? '🔦 Headlamp run: still dark when we finish (first light ' + T.hm(s.civil) + '). Wear something reflective.' : '🌅 Dark at the start, first light during the run. Catch the sunrise over the lake.';
     } else {
       $('#sun-gap').textContent = '+' + (-gap) + ' min';
       $('#sun-gap-label').textContent = 'The sun beats us by ' + (-gap) + ' minutes on ' + fmtDate(run.start, { weekday: 'long', day: 'numeric', month: 'short' }) + '.';
@@ -99,31 +103,39 @@
     chart();
   }
   function chart() {
-    var svg = $('#sun-svg'), W = 800, H = 260, padL = 44, padB = 28, padT = 16;
+    var svg = $('#sun-svg'), W = 800, H = 260, padL = 44, padB = 28, padT = 26;
     var minM = 4 * 60 + 30, maxM = 8 * 60 + 30;
     var y = function (m) { return padT + (maxM - m) / (maxM - minM) * (H - padT - padB); };
     var weeks = [], start = new Date(run.start);
     for (var i = 0; i < 52; i++) {
       var d = new Date(start.getTime() + i * 7 * 864e5);
       var p = T.parts(d), key = new Date(Date.UTC(p.y, p.mo - 1, p.d)).toISOString().slice(0, 10);
-      var rp = T.parts(T.sun(p.y, p.mo, p.d).rise);
-      weeks.push({ m: rp.h * 60 + rp.mi, mo: p.mo, day: p.d, off: T.SCHEDULE.breaks.indexOf(key) > -1, label: T.pad(rp.h) + ':' + T.pad(rp.mi), date: d });
+      var lt = T.light(T.runAt(p.y, p.mo, p.d)), rp = T.parts(lt.rise);
+      weeks.push({ m: rp.h * 60 + rp.mi, mo: p.mo, day: p.d, off: T.SCHEDULE.breaks.indexOf(key) > -1, label: T.pad(rp.h) + ':' + T.pad(rp.mi), date: d, lamp: lt.headlamp });
     }
     var bw = (W - padL) / weeks.length, out = '';
     [5, 6, 7, 8].forEach(function (h) {
       out += '<line x1="' + padL + '" x2="' + W + '" y1="' + y(h * 60) + '" y2="' + y(h * 60) + '" stroke="currentColor" opacity=".08"/>';
       out += '<text x="0" y="' + (y(h * 60) + 4) + '">0' + h + ':00</text>';
     });
-    var startY = y(6 * 60 + 15);
+    var startY = y(6 * 60 + 15), labelled = false;
+    weeks.forEach(function (w, i) {
+      if (!w.lamp) return;
+      var x = padL + i * bw;
+      out += '<rect class="lampband" x="' + x.toFixed(1) + '" y="4" width="' + bw.toFixed(1) + '" height="6"/>';
+      if (!labelled && (i === 0 || !weeks[i - 1].lamp)) { out += '<text class="lamplabel" x="' + (x + 2).toFixed(1) + '" y="22">🔦 HEADLAMP</text>'; labelled = true; }
+    });
     weeks.forEach(function (w, i) {
       var x = padL + i * bw + 1.5, top = y(w.m), base = y(minM);
       var cls = 'bar' + (w.m > 375 ? ' dark' : '') + (i === 0 ? ' next' : '') + (w.off ? ' off' : '');
       out += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + (bw - 3).toFixed(1) + '" height="' + (base - top).toFixed(1) + '" rx="2"><title>' +
-        fmtDate(w.date, { day: 'numeric', month: 'short' }) + ': sunrise ' + w.label + (w.off ? ' (no run)' : '') + '</title></rect>';
+        fmtDate(w.date, { day: 'numeric', month: 'short' }) + ': sunrise ' + w.label + (w.lamp ? ' · headlamp run' : '') + (w.off ? ' (no run)' : '') + '</title></rect>';
+      if (w.lamp) out += '<circle class="lampdot" cx="' + (x + (bw - 3) / 2).toFixed(1) + '" cy="' + (top - 5).toFixed(1) + '" r="3"/>';
       if (i === 0 || weeks[i - 1].mo !== w.mo) out += '<text x="' + x + '" y="' + (H - 8) + '">' + fmtDate(w.date, { month: 'short' }).toUpperCase() + '</text>';
     });
     out += '<line class="startline" x1="' + padL + '" x2="' + W + '" y1="' + startY + '" y2="' + startY + '"/>';
-    out += '<text class="startlabel" x="' + (padL + 4) + '" y="' + (startY + 14) + '">06:15 START</text>';
+    out += '<rect x="' + (padL + 18) + '" y="' + (startY + 4) + '" width="86" height="16" rx="3" fill="var(--surface)"/>';
+    out += '<text class="startlabel" x="' + (padL + 22) + '" y="' + (startY + 16) + '">06:15 START</text>';
     svg.innerHTML = out;
   }
   renderSun();

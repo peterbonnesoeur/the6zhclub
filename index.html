@@ -64,14 +64,21 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero">
-  <svg class="hero__track" viewBox="0 0 600 600" aria-hidden="true">
-    <g fill="none" stroke="currentColor"><circle cx="300" cy="300" r="140" stroke-width="1.5"/><circle cx="300" cy="300" r="170" stroke-width="1.5"/><circle cx="300" cy="300" r="200" stroke-width="1.5"/><circle cx="300" cy="300" r="230" stroke-width="1.5"/><circle cx="300" cy="300" r="260" stroke-width="1.5"/><circle cx="300" cy="300" r="290" stroke-width="1.5"/>
-      <line x1="300" y1="2" x2="300" y2="168" stroke-width="3" stroke-dasharray="6 6"/>
-    </g>
-    <circle class="hero__sun" cx="300" cy="300" r="96"/>
-    <path id="lane" d="M 300 85 A 215 215 0 1 1 299.99 85 Z" fill="none"/>
-    <circle r="11" class="hero__runner"><animateMotion dur="12s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
-    <circle r="24" class="hero__runner-glow"><animateMotion dur="12s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
+  <svg class="hero__track" viewBox="0 0 904.5 482.6" aria-hidden="true">
+    <!-- Standard 400 m track: 84.39 m straights, 36.5 m inner radius, 8 lanes x 1.22 m -->
+    <path class="trk-infield" d="M241.28 58.8H663.23A182.5 182.5 0 0 1 663.23 423.8H241.28A182.5 182.5 0 0 1 241.28 58.8Z"/>
+    <path class="trk-surface" fill-rule="evenodd" d="M241.28 10H663.23A231.3 231.3 0 0 1 663.23 472.6H241.28A231.3 231.3 0 0 1 241.28 10ZM241.28 58.8H663.23A182.5 182.5 0 0 1 663.23 423.8H241.28A182.5 182.5 0 0 1 241.28 58.8Z"/>
+    <g class="trk-lanes" fill="none"><path d="M241.28 52.7H663.23A188.6 188.6 0 0 1 663.23 429.9H241.28A188.6 188.6 0 0 1 241.28 52.7Z"/><path d="M241.28 46.6H663.23A194.7 194.7 0 0 1 663.23 436H241.28A194.7 194.7 0 0 1 241.28 46.6Z"/><path d="M241.28 40.5H663.23A200.8 200.8 0 0 1 663.23 442.1H241.28A200.8 200.8 0 0 1 241.28 40.5Z"/><path d="M241.28 34.4H663.23A206.9 206.9 0 0 1 663.23 448.2H241.28A206.9 206.9 0 0 1 241.28 34.4Z"/><path d="M241.28 28.3H663.23A213 213 0 0 1 663.23 454.3H241.28A213 213 0 0 1 241.28 28.3Z"/><path d="M241.28 22.2H663.23A219.1 219.1 0 0 1 663.23 460.4H241.28A219.1 219.1 0 0 1 241.28 22.2Z"/><path d="M241.28 16.1H663.23A225.2 225.2 0 0 1 663.23 466.5H241.28A225.2 225.2 0 0 1 241.28 16.1Z"/></g>
+    <path class="trk-kerb" fill="none" d="M241.28 58.8H663.23A182.5 182.5 0 0 1 663.23 423.8H241.28A182.5 182.5 0 0 1 241.28 58.8Z"/>
+    <path class="trk-edge" fill="none" d="M241.28 10H663.23A231.3 231.3 0 0 1 663.23 472.6H241.28A231.3 231.3 0 0 1 241.28 10Z"/>
+    <line class="trk-finish" x1="663.23" y1="423.8" x2="663.23" y2="472.6"/>
+    <line class="trk-start" x1="241.28" y1="58.8" x2="241.28" y2="10"/>
+    <g class="trk-nums"><text x="618.23" y="428.45">1</text><text x="618.23" y="434.55">2</text><text x="618.23" y="440.65">3</text><text x="618.23" y="446.75">4</text><text x="618.23" y="452.85">5</text><text x="618.23" y="458.95">6</text><text x="618.23" y="465.05">7</text><text x="618.23" y="471.15">8</text></g>
+    <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient></defs>
+    <path id="lane" d="M241.28 426.8H663.23A185.5 185.5 0 0 0 663.23 55.8H241.28A185.5 185.5 0 0 0 241.28 426.8Z" fill="none"/>
+    <g class="hero__beam"><animateMotion dur="16s" repeatCount="indefinite" rotate="auto"><mpath href="#lane"/></animateMotion><path d="M0 0 L70 -22 A 74 74 0 0 1 70 22 Z" fill="url(#beam)"/></g>
+    <circle r="20" class="hero__runner-glow"><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
+    <circle r="9" class="hero__runner"><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
   </svg>
 
   <div class="wrap hero__grid">
@@ -92,6 +99,7 @@
         <span class="mono" id="ticket-date">TUE</span>
       </div>
       <p class="ticket__title" id="ticket-title">6:ZH Tuesdays</p>
+      <p class="lamp-badge mono" id="lamp-badge" hidden>🔦 Headlamp run · dark until we finish</p>
       <div class="countdown mono" id="countdown" aria-live="polite">
         <div><b id="cd-d">0</b><span>days</span></div>
         <div><b id="cd-h">00</b><span>hrs</span></div>
@@ -155,7 +163,7 @@
       </div>
       <figure class="sun-chart">
         <svg id="sun-svg" viewBox="0 0 800 260" role="img" aria-label="Sunrise time for every Tuesday over the next year compared to the 06:15 start"></svg>
-        <figcaption class="muted small">Every Tuesday for the next 12 months. Bars above the line: we start in the dark. Below it: the sun beat us. Computed in your browser for Bürkliplatz.</figcaption>
+        <figcaption class="muted small">Every Tuesday for the next 12 months. Bars above the line: we start before sunrise. Below it: the sun beat us. 🔦 marks runs that stay dark until we finish; it updates automatically through the seasons, including clock changes. Computed in your browser for Bürkliplatz.</figcaption>
       </figure>
     </div>
   </div>
@@ -189,7 +197,7 @@
     <div class="faq">
       <details><summary>Do I need to sign up?</summary><p>No. Turn up at Bürkliplatz at 06:15 on Tuesday. Joining the Strava club helps you see route and holiday updates.</p></details>
       <details><summary>Am I fast enough?</summary><p>The pace is 6:00–6:30 /km and the group runs together. If you can run 6&nbsp;km, you're in.</p></details>
-      <details><summary>What should I bring in winter?</summary><p>A light (headlamp or clip-on), something reflective and layers. Check the sunrise gap above: from October to March we start in the dark.</p></details>
+      <details><summary>What should I bring in winter?</summary><p>A light (headlamp or clip-on), something reflective and layers. Look for the 🔦 marker: it appears automatically on every Tuesday that stays dark until we finish.</p></details>
       <details><summary>Bags?</summary><p>Travel light; we finish at JUNG Schanzengraben, not back at the start.</p></details>
     </div>
   </div>

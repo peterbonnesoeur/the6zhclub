@@ -34,9 +34,24 @@
     return cv;
   }
 
-  function track(ctx, cx, cy, r, c, n) {
-    ctx.save(); ctx.strokeStyle = c.line; ctx.lineWidth = 3;
-    for (var i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(cx, cy, r - i * 60, 0, Math.PI * 2); ctx.stroke(); }
+  /* Standard 400 m track (84.39 m straights, 36.5 m inner radius, 8 lanes x 1.22 m).
+     s = px per metre; vertical = rotate 90deg for portrait posters. */
+  function track(ctx, cx, cy, s, c, vertical) {
+    var L = 84.39 / 2, R0 = 36.5, LW = 1.22, N = 8, RO = R0 + N * LW;
+    function stad(r) {
+      ctx.moveTo((-L) * s, -r * s); ctx.lineTo(L * s, -r * s);
+      ctx.arc(L * s, 0, r * s, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(-L * s, r * s);
+      ctx.arc(-L * s, 0, r * s, Math.PI / 2, Math.PI * 1.5);
+      ctx.closePath();
+    }
+    ctx.save(); ctx.translate(cx, cy); if (vertical) ctx.rotate(Math.PI / 2);
+    ctx.beginPath(); stad(RO); stad(R0);
+    ctx.globalAlpha = 0.16; ctx.fillStyle = c.accent; ctx.fill('evenodd');
+    ctx.globalAlpha = 1; ctx.strokeStyle = c.line; ctx.lineWidth = 2;
+    for (var i = 0; i <= N; i++) { ctx.beginPath(); stad(R0 + i * LW); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 6; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(L * s, R0 * s); ctx.lineTo(L * s, RO * s); ctx.stroke();
     ctx.restore();
   }
   function roundRect(ctx, x, y, w, h, r) {
@@ -103,7 +118,7 @@
     var cv = canvas(W, H), ctx = cv.getContext('2d');
     return ready(c).then(function () {
       ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-      track(ctx, W * .78, H * (story ? .5 : .52), story ? 760 : 600, c, 7);
+      track(ctx, W + (story ? 170 : 150), H * (story ? .55 : .56), story ? 9.5 : 7.5, c, true);
       ctx.fillStyle = c.accent; ctx.fillRect(0, 0, W, 16);
       logo(ctx, 80, 170, 110, c);
       ctx.fillStyle = c.muted; ctx.font = '500 30px "JetBrains Mono"'; ctx.textAlign = 'right';
@@ -121,12 +136,12 @@
       ctx.fillStyle = c.ink; fitText(ctx, run.title, W - 160, 58, 700, 'Space Grotesk');
       ctx.fillText(run.title, 80, top + 490);
 
-      var s = T.sunFor(run.start), gap = Math.round((s.rise - run.start) / 60000);
+      var lt = T.light(run.start), s = lt, gap = lt.gap;
       var rows = [
         ['MEET', 'Bürkliplatz, Zürich'],
         ['FINISH', '@JUNG Schanzengraben'],
         ['RUN', '±6 km · 6:00–6:30 /km'],
-        ['SUNRISE', T.hm(s.rise) + (gap > 0 ? '  ·  ' + gap + ' min after start' : '  ·  sun is up')]
+        lt.headlamp ? ['LIGHT', '🔦 Headlamp run · first light ' + T.hm(s.civil)] : ['SUNRISE', T.hm(s.rise) + (gap > 0 ? '  ·  ' + gap + ' min after start' : '  ·  sun is up')]
       ];
       var y = top + (story ? 590 : 570);
       rows.forEach(function (r) {
@@ -153,7 +168,7 @@
     var cv = canvas(W, H), ctx = cv.getContext('2d');
     return ready(c).then(function () {
       ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-      track(ctx, W * .8, 960, 780, c, 8);
+      track(ctx, W + 170, 1000, 9.5, c, true);
       ctx.fillStyle = c.accent; ctx.fillRect(0, 0, W, 16);
       logo(ctx, 80, 190, 120, c);
       ctx.fillStyle = c.muted; ctx.font = '500 32px "JetBrains Mono"';

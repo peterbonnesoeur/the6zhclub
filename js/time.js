@@ -8,6 +8,7 @@
      Source for the entries below: the club's Strava events, Dec 2026. */
   var SCHEDULE = {
     weekday: 2, hour: 6, minute: 15, durationMin: 75,
+    runMin: 40, // time on the road (±6 km at 6:00–6:30 /km). Headlamp if it's still dark when we finish.
     title: '6:ZH Tuesdays',
     breaks: ['2026-12-22', '2026-12-29'],
     specials: {
@@ -86,6 +87,18 @@
   }
   function sunFor(date) { var p = parts(date); return sun(p.y, p.mo, p.d); }
 
+  /* Light conditions for a run starting at `start` (a Date at 06:15 Zürich).
+     dark  = the whole run ends before first light (civil dawn) -> headlamp marker
+     dawn  = start before sunrise, but first light arrives during the run
+     day   = sun is up at the start */
+  function light(start) {
+    var s = sunFor(start), end = new Date(start.getTime() + SCHEDULE.runMin * 60000);
+    var state = s.civil >= end ? 'dark' : s.rise > start ? 'dawn' : 'day';
+    return { rise: s.rise, civil: s.civil, end: end, state: state, headlamp: state === 'dark',
+      gap: Math.round((s.rise - start) / 60000) };
+  }
+  function runAt(y, mo, d) { return zurich(y, mo, d, SCHEDULE.hour, SCHEDULE.minute); }
+
   function isDarkNow(now) {
     now = now || new Date();
     var s = sunFor(now);
@@ -95,6 +108,6 @@
   window.SixZH = window.SixZH || {};
   window.SixZH.time = {
     SCHEDULE: SCHEDULE, TZ: TZ, parts: parts, zurich: zurich, nextRun: nextRun,
-    sun: sun, sunFor: sunFor, isDarkNow: isDarkNow, hm: hm, pad: pad
+    sun: sun, sunFor: sunFor, light: light, runAt: runAt, isDarkNow: isDarkNow, hm: hm, pad: pad
   };
 })();

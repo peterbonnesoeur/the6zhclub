@@ -78,9 +78,23 @@ kbd { font: 500 .8em "JetBrains Mono", monospace; border: 1px solid var(--line);
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; padding: clamp(40px, 8vw, 96px) 0 40px; isolation: isolate; }
-.hero__track { position: absolute; top: 50%; right: -6%; width: min(66vw, 860px); height: auto; aspect-ratio: 1; transform: translateY(-50%); color: var(--line); z-index: -1; }
-.hero__sun { fill: var(--accent-soft); }
+.hero__track { position: absolute; top: 50%; right: -9%; width: min(58vw, 900px); height: auto; transform: translateY(-42%); z-index: -1; }
+.trk-surface { fill: var(--accent); opacity: .13; }
+.trk-infield { fill: var(--surface); }
+.trk-lanes path { stroke: var(--accent); stroke-opacity: .32; stroke-width: 1; }
+.trk-kerb { stroke: var(--ink); stroke-opacity: .35; stroke-width: 1.6; }
+.trk-edge { stroke: var(--accent); stroke-opacity: .45; stroke-width: 1.2; }
+.trk-finish { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 3 3; opacity: .7; }
+.trk-start { stroke: var(--accent); stroke-width: 2; opacity: .7; }
+.trk-nums text { font: 700 5px "JetBrains Mono", monospace; fill: var(--accent); opacity: .75; text-anchor: middle; }
 .hero__runner { fill: var(--accent); }
+.hero__beam { display: none; }
+[data-headlamp="on"] .hero__beam { display: inline; }
+.lamp-badge { display: inline-flex; align-items: center; gap: 6px; margin: -2px 0 12px; padding: 6px 10px; border-radius: 999px; background: #FFE9A8; color: #3A2A00; font-size: .74rem; font-weight: 700; letter-spacing: .02em; }
+.lamp-badge[hidden] { display: none; }
+#sun-svg .lampband { fill: #F5C842; }
+#sun-svg .lamplabel { fill: var(--ink); font-weight: 700; }
+#sun-svg .lampdot { fill: #F5C842; stroke: var(--surface); stroke-width: 1.5; }
 .hero__runner-glow { fill: var(--accent); opacity: .18; }
 .hero__grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: clamp(24px, 4vw, 64px); align-items: end; }
 .hero__title { font-size: clamp(3.4rem, 11vw, 9.4rem); }
@@ -296,7 +310,7 @@ a.crew-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
-  .hero__track { width: 110vw; right: -40vw; top: 6%; transform: none; }
+  .hero__track { width: 96vw; right: -30vw; top: 2%; transform: none; }
   .nav__links { display: none; }
   .hero__grid, .sun-grid, .www { grid-template-columns: 1fr; }
   .telemetry { grid-template-columns: 1fr 1fr; }
@@ -314,7 +328,7 @@ a.crew-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(
   .logo__img { height: 34px; }
   .nav .btn--sm { padding: 0 12px; }
   .hero { padding-top: 28px; }
-  .hero__track { width: 120vw; right: -52vw; top: 0; opacity: .7; }
+  .hero__track { width: 190vw; left: 44vw; right: auto; top: 300px; transform: rotate(90deg); opacity: .8; }
   .eyebrow { font-size: .7rem; letter-spacing: .08em; }
   .ticket { box-shadow: 5px 5px 0 var(--accent); padding: 18px; }
   .cta-row .btn--lg { flex: 1 1 100%; }
