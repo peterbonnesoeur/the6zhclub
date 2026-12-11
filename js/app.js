@@ -163,7 +163,7 @@
     var until = last ? last.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
     $('#lampbar-tag').textContent = lt.headlamp ? 'Headlamp season' : 'Reflective season';
     $('#lampbar-msg').textContent = lt.headlamp ? 'Bring a light. Wear something reflective.' : 'Dark at the start. Wear something reflective.';
-    $('#lampbar-meta').textContent = (lt.headlamp ? 'Dark until we finish · first light ' + T.hm(lt.civil) : 'Sunrise ' + T.hm(lt.rise) + ', during the run') + (until ? ' · every Tuesday until ' + until : '');
+    $('#lampbar-meta').textContent = (lt.headlamp ? 'Dark until we finish · first light ' + T.hm(lt.civil) : 'Sunrise ' + T.hm(lt.rise) + ', during the run') + ' · every Tuesday';
   }
 
   // banner → open the winter FAQ answer

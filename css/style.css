@@ -576,3 +576,4 @@ a.lampbar__in:hover .lampbar__msg { text-decoration: underline; text-decoration-
 [data-theme="dark"] #map-svg .m-glow path { mix-blend-mode: screen; opacity: .05; }
 #map-svg .m-routes path { stroke-width: 6; opacity: .16; }
 [data-theme="dark"] #map-svg .m-routes path { opacity: .24; }
+.profile__plat { font: 600 .68rem/1 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
