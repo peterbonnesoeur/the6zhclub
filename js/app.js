@@ -51,7 +51,7 @@
     var sunTxt = lt.state === 'dark' ? 'First light ' + T.hm(lt.civil) + ': <b>bring a headlamp</b>.'
       : lt.state === 'dawn' ? 'Sunrise ' + T.hm(lt.rise) + ': we run into the dawn.'
       : 'Sun up at ' + T.hm(lt.rise) + '. Sunglasses optional.';
-    $('#lamp-badge').hidden = !lt.headlamp;
+    lampbar(run, lt);
     root.dataset.headlamp = lt.headlamp ? 'on' : 'off';
     $('#ticket-note').innerHTML = (note ? note + ' ' : '') + sunTxt;
     $('#hero-status').textContent = run.live ? 'On the road right now · Bürkliplatz → @JUNG' : 'Zürich · Tuesdays · free';
@@ -148,6 +148,26 @@
     (d.events || []).forEach(function (e) { if (e.date && e.title) S.specials[e.date] = { title: e.title, note: e.note || '' }; });
     (d.breaks || []).forEach(function (b) { if (S.breaks.indexOf(b) === -1) S.breaks.push(b); });
   }).catch(function () {});
+
+  /* ---------- seasonal banner: reflective / headlamp while Tuesdays start in the dark ---------- */
+  var lampKey = '';
+  function lampbar(run, lt) {
+    var bar = $('#lampbar'); if (!bar) return;
+    var dark = lt.state !== 'day', key = run.start.toISOString() + lt.state;
+    bar.hidden = !dark; root.dataset.season = lt.headlamp ? 'headlamp' : dark ? 'reflective' : 'day';
+    if (!dark || key === lampKey) return; lampKey = key;
+    // how long does this season last? walk forward Tuesday by Tuesday
+    var p = T.parts(run.start), last = null;
+    for (var w = 0; w < 30; w++) {
+      var d = new Date(Date.UTC(p.y, p.mo - 1, p.d + 7 * w)), st = T.light(T.runAt(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()));
+      if (lt.headlamp ? !st.headlamp : st.state === 'day') break;
+      last = d;
+    }
+    var until = last ? last.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+    $('#lampbar-tag').textContent = lt.headlamp ? 'Headlamp season' : 'Reflective season';
+    $('#lampbar-msg').textContent = lt.headlamp ? 'Bring a light. Wear something reflective.' : 'Dark at the start. Wear something reflective.';
+    $('#lampbar-meta').textContent = (lt.headlamp ? 'Dark until we finish · first light ' + T.hm(lt.civil) : 'Sunrise ' + T.hm(lt.rise) + ', during the run') + (until ? ' · every Tuesday until ' + until : '');
+  }
 
   /* ---------- one logo at a time: the nav logo appears once the hero logo scrolls away ---------- */
   var heroLogo = document.querySelector('.logo--hero');
