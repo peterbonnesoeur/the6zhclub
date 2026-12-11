@@ -35,3 +35,12 @@ Open `index.html` through any static server (`python3 -m http.server`) or straig
 **Cloudflare Pages** also works: framework preset None, empty build command, output dir `.`.
 
 All paths are relative, so the same files work on a subpath, a subdomain or the root domain.
+
+
+## Map, routes and the Instagram maker
+
+- **Map** (`js/map.js`, data in `js/map-data.js`): a vector map of central Zürich drawn from Overture Maps / OpenStreetMap data (ODbL, credit kept on the map). No tiles, no API key, works offline. Drag to pan, `+`/`−`, pinch, or ctrl + scroll to zoom.
+- **Routes**: real Tuesday club runs from Strava, cut to Bürkliplatz → JUNG so no one's home street shows. To add one, append `{date, km, d}` to `routes` in `js/map-data.js` (`d` is an SVG path in map metres, origin top-left).
+- **Post the run** (`#visual`, `js/visual.js` + `js/poster.js`): story 9:16, post 4:5 or square; styles Night trails, City map, Track; next run or a route recap. Uses the Studio colors.
+  - *Share to Instagram* opens the phone share sheet (pick Instagram → Story/Post). Instagram has no web link that posts an image, so on a laptop it saves the PNG, copies the caption and opens instagram.com.
+- Leaflet is no longer used (`vendor/leaflet` removed).

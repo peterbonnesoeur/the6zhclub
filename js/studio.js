@@ -4,13 +4,13 @@
   var NS = window.SixZH = window.SixZH || {};
   var root = document.documentElement;
 
-  var DEFAULTS = { accent: '#FC4C02', light: '#FFFFFF', dark: '#0C0D0E', font: 'Space Grotesk', radius: 12 };
+  var DEFAULTS = { accent: '#FC4C02', light: '#EFEBE3', dark: '#0D0D0B', font: 'Archivo', radius: 4 };
   var ACCENTS = [
-    ['Sunrise', '#FC4C02'], ['Tram 11', '#0057A8'], ['Lake', '#00A3B4'], ['Alpine', '#1F8A4C'],
-    ['Gipfeli', '#E2A23B'], ['Glow', '#D6FF3D'], ['Berry', '#E5175F'], ['Ink', '#0B0B0B']
+    ['Strava', '#FC4C02'], ['Signal', '#E5281E'], ['Acid', '#D4FF3A'], ['Lake', '#3FA7C9'],
+    ['Tram 11', '#0057A8'], ['Gipfeli', '#E2A23B'], ['Bone', '#ECE8DF'], ['Ink', '#11110F']
   ];
-  var LIGHTS = [['Paper', '#FFFFFF'], ['Warm', '#FAF6EF'], ['Mist', '#F2F5F7'], ['Peach', '#FFF3EC']];
-  var DARKS = [['Nocturne', '#0C0D0E'], ['Lake night', '#0A1220'], ['Forest', '#0B130F'], ['Plum', '#140D14']];
+  var LIGHTS = [['Bone', '#EFEBE3'], ['Paper', '#FFFFFF'], ['Fog', '#E6E7E3'], ['Sand', '#E9E1D3']];
+  var DARKS = [['Night', '#0D0D0B'], ['Ink', '#000000'], ['Lake night', '#0B1116'], ['Moss', '#0E110D']];
 
   /* ---------- color maths ---------- */
   function hexToRgb(h) {
@@ -30,14 +30,14 @@
 
   /* ---------- derive full token set ---------- */
   function tokens(s) {
-    var ink = contrast(s.accent, '#FFFFFF') >= contrast(s.accent, '#0B0B0B') ? '#FFFFFF' : '#0B0B0B';
+    var ink = contrast(s.accent, '#FFFFFF') >= contrast(s.accent, '#11110F') ? '#FFFFFF' : '#11110F';
     var hover = lum(s.accent) > 0.5 ? mix(s.accent, '#000000', 0.12) : mix(s.accent, '#000000', 0.11);
-    var lInk = '#0B0B0B', dInk = '#FFFFFF';
+    var lInk = '#11110F', dInk = '#ECE8DF';
     return {
       accent: s.accent, accentHover: hover, accentInk: ink, accentSoft: rgba(s.accent, 0.12),
       tram: '#0057A8', radius: s.radius + 'px', fontDisplay: s.font,
-      light: { bg: s.light, surface: mix(s.light, lInk, 0.04), elev: mix(s.light, lInk, 0.085), ink: lInk, muted: mix(lInk, s.light, 0.36), line: mix(s.light, lInk, 0.14), lineStrong: '#141414' },
-      dark: { bg: s.dark, surface: mix(s.dark, dInk, 0.045), elev: mix(s.dark, dInk, 0.085), ink: dInk, muted: mix(dInk, s.dark, 0.37), line: mix(s.dark, dInk, 0.15), lineStrong: '#E8E8E8' }
+      light: { bg: s.light, surface: mix(s.light, lInk, 0.04), elev: mix(s.light, lInk, 0.085), ink: lInk, muted: mix(lInk, s.light, 0.36), line: mix(s.light, lInk, 0.14), lineStrong: lInk },
+      dark: { bg: s.dark, surface: mix(s.dark, dInk, 0.045), elev: mix(s.dark, dInk, 0.085), ink: dInk, muted: mix(dInk, s.dark, 0.37), line: mix(s.dark, dInk, 0.15), lineStrong: dInk }
     };
   }
 
@@ -49,7 +49,7 @@
     return '/* THE 6:ZH CLUB — brand tokens (exported from the Studio panel). */\n' +
       ':root {\n  --accent: ' + t.accent + ';\n  --accent-hover: ' + t.accentHover + ';\n  --accent-ink: ' + t.accentInk +
       ';\n  --accent-soft: ' + t.accentSoft + ';\n  --tram: ' + t.tram + ';\n  --radius: ' + t.radius +
-      ';\n  --font-display: "' + t.fontDisplay + '";\n}\n' +
+      ';\n  --font-display: "' + t.fontDisplay + '";\n  --ink-bg: ' + t.dark.bg + ';\n}\n' +
       ':root[data-theme="light"] {\n' + block(t.light) + '}\n' +
       ':root[data-theme="dark"] {\n' + block(t.dark) + '}\n';
   }
@@ -176,8 +176,8 @@
     if (kind === 'link') copy(shareLink(), 'Share link copied');
     if (kind === 'poster' || kind === 'story') {
       b.disabled = true;
-      NS.poster.runPoster(kind === 'story').then(function (cv) {
-        return NS.poster.deliver(cv, kind === 'story' ? '6zh-next-run-story.png' : '6zh-next-run.png', 'Tuesday 06:15 · Bürkliplatz · #SpeedUpYourSunrise @the6zhclub', false);
+      NS.poster.render({ format: kind === 'story' ? 'story' : 'post', style: 'trails', route: 'all', content: 'next' }).then(function (cv) {
+        return NS.poster.deliver(cv, kind === 'story' ? '6zh-next-run-story.png' : '6zh-next-run.png', NS.poster.caption(), false);
       }).then(function () { toast('Poster saved'); b.disabled = false; });
     }
   });

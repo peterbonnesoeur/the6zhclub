@@ -21,7 +21,7 @@
   var mode = root.dataset.mode || 'auto';
   function resolve() {
     root.dataset.theme = mode === 'auto' ? (T.isDarkNow() ? 'dark' : 'light') : mode;
-    $('#mode-label').textContent = mode === 'auto' ? 'AUTO' : mode === 'light' ? 'SUNRISE' : '06:15';
+    $('#mode-label').textContent = mode === 'auto' ? 'Auto' : mode === 'light' ? 'Sunrise' : '06:15';
     if (NS.syncModeSeg) NS.syncModeSeg(mode);
   }
   NS.setMode = function (m) {
@@ -139,34 +139,6 @@
     svg.innerHTML = out;
   }
   renderSun();
-
-  /* ---------- map ---------- */
-  function initMap() {
-    if (!window.L) return;
-    var map = L.map('leaflet', { scrollWheelZoom: false, zoomControl: true, attributionControl: true, tap: true }).setView([47.3684, 8.538], 15);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-    function pin(p, cls) {
-      return L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: '<span class="pin ' + cls + '"><i></i><b>' + p.name + '</b></span>', iconSize: [0, 0], iconAnchor: [9, 9] }) })
-        .addTo(map).bindPopup('<b>' + p.name + '</b><br><a href="' + p.url + '" target="_blank" rel="noopener">Open in Google Maps ↗</a>');
-    }
-    pin(CONFIG.start, ''); pin(CONFIG.finish, 'pin--finish');
-    var views = {
-      overview: function () { map.flyToBounds([[CONFIG.start.lat, CONFIG.start.lng], [CONFIG.finish.lat, CONFIG.finish.lng]], { padding: [70, 70], duration: .8 }); },
-      start: function () { map.flyTo([CONFIG.start.lat, CONFIG.start.lng], 17, { duration: .8 }); },
-      finish: function () { map.flyTo([CONFIG.finish.lat, CONFIG.finish.lng], 17, { duration: .8 }); },
-      lake: function () { map.flyTo([47.3605, 8.5445], 14, { duration: .8 }); }
-    };
-    document.querySelector('.map-ctrl').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      document.querySelectorAll('.map-ctrl button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-      views[b.dataset.focus]();
-    });
-    setTimeout(function () { map.invalidateSize(); views.overview(); }, 300);
-  }
-  if ('IntersectionObserver' in window) {
-    var mo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { initMap(); mo.disconnect(); } }, { rootMargin: '400px' });
-    mo.observe($('#leaflet'));
-  } else initMap();
 
   /* ---------- promo ---------- */
   $('#copy-promo').addEventListener('click', function () { NS.copy('AGICHRISTINE', 'AGICHRISTINE copied: 20% off Strava'); });

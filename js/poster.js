@@ -1,8 +1,10 @@
-/* Canvas posters: weekly run poster (4:5), run story (9:16), game story (9:16).
-   Uses the live Studio colors so every export matches the current theme. */
+/* Visual maker: Instagram-ready images (story 9:16, post 4:5, square) drawn on canvas
+   from the club's real routes, the live theme colors and the next run.
+   Also: the game's story card, and share/download helpers. */
 (function () {
   'use strict';
   var NS = window.SixZH = window.SixZH || {};
+  var SIZES = { story: [1080, 1920], post: [1080, 1350], square: [1080, 1080] };
 
   function colors() {
     var cs = getComputedStyle(document.documentElement);
@@ -10,57 +12,24 @@
     return {
       accent: (cs.getPropertyValue('--accent') || '#FC4C02').trim(),
       accentInk: (cs.getPropertyValue('--accent-ink') || '#FFFFFF').trim(),
-      bg: t.dark || '#0C0D0E',
-      ink: '#FFFFFF',
-      muted: '#A0A3A8',
-      line: 'rgba(255,255,255,0.12)',
-      display: (t.font || 'Space Grotesk')
+      dark: t.dark || '#0D0D0B', light: t.light || '#EFEBE3',
+      bone: '#ECE8DF', ink: '#11110F', muted: '#8C877C',
+      display: t.font || 'Archivo'
     };
   }
 
   function ready(c) {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    if (!document.fonts || !document.fonts.load) return loadLogo();
     return Promise.all([
-      document.fonts.load('800 80px "' + c.display + '"'),
-      document.fonts.load('700 80px "Space Grotesk"'),
-      document.fonts.load('700 40px "JetBrains Mono"'),
-      document.fonts.load('500 40px "JetBrains Mono"'),
-      document.fonts.load('600 40px Inter')
+      document.fonts.load('800 120px "' + c.display + '"'),
+      document.fonts.load('800 120px Archivo'),
+      document.fonts.load('600 30px Inter'),
+      document.fonts.load('500 30px Inter')
     ]).catch(function () {}).then(loadLogo);
   }
+  function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
 
-  function canvas(w, h) {
-    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    return cv;
-  }
-
-  /* Standard 400 m track (84.39 m straights, 36.5 m inner radius, 8 lanes x 1.22 m).
-     s = px per metre; vertical = rotate 90deg for portrait posters. */
-  function track(ctx, cx, cy, s, c, vertical) {
-    var L = 84.39 / 2, R0 = 36.5, LW = 1.22, N = 8, RO = R0 + N * LW;
-    function stad(r) {
-      ctx.moveTo((-L) * s, -r * s); ctx.lineTo(L * s, -r * s);
-      ctx.arc(L * s, 0, r * s, -Math.PI / 2, Math.PI / 2);
-      ctx.lineTo(-L * s, r * s);
-      ctx.arc(-L * s, 0, r * s, Math.PI / 2, Math.PI * 1.5);
-      ctx.closePath();
-    }
-    ctx.save(); ctx.translate(cx, cy); if (vertical) ctx.rotate(Math.PI / 2);
-    ctx.beginPath(); stad(RO); stad(R0);
-    ctx.globalAlpha = 0.16; ctx.fillStyle = c.accent; ctx.fill('evenodd');
-    ctx.globalAlpha = 1; ctx.strokeStyle = c.line; ctx.lineWidth = 2;
-    for (var i = 0; i <= N; i++) { ctx.beginPath(); stad(R0 + i * LW); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 6; ctx.setLineDash([6, 6]);
-    ctx.beginPath(); ctx.moveTo(L * s, R0 * s); ctx.lineTo(L * s, RO * s); ctx.stroke();
-    ctx.restore();
-  }
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
-
-  /* Official logo for canvas. Only a same-origin or CORS-enabled image keeps the canvas exportable. */
+  /* ---------- official logo (same-origin or CORS only, so the canvas stays exportable) ---------- */
   var logoImg = null;
   function loadLogo() {
     if (logoImg !== null) return Promise.resolve(logoImg);
@@ -80,148 +49,279 @@
     }
     return attempt(0);
   }
-  function logo(ctx, x, y, size, c) {
+  /* draws the logo with its top-left at (x, y), height h, in color `col` (logo PNG is white) */
+  function logo(ctx, x, y, h, col) {
     if (logoImg) {
-      var h = size * 1.25, w = h * logoImg.width / logoImg.height;
-      ctx.drawImage(logoImg, x - size * 0.05, y - size * 0.95, w, h);
-      return w;
+      var w = h * logoImg.width / logoImg.height;
+      if (col.toLowerCase() === '#ffffff' || col === '#ECE8DF') { ctx.drawImage(logoImg, x, y, w, h); return w; }
+      var t = canvas(Math.ceil(w), Math.ceil(h)), tc = t.getContext('2d');
+      tc.drawImage(logoImg, 0, 0, w, h); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = col; tc.fillRect(0, 0, w, h);
+      ctx.drawImage(t, x, y); return w;
     }
-    return drawnLogo(ctx, x, y, size, c);
-  }
-  /* Typographic 6:ZH lockup (fallback) */
-  function drawnLogo(ctx, x, y, size, c) {
-    ctx.save(); ctx.fillStyle = c.ink; ctx.textBaseline = 'alphabetic';
-    ctx.font = '700 ' + size + 'px "Space Grotesk"';
-    ctx.fillText('6', x, y);
-    var w6 = ctx.measureText('6').width;
-    var dot = size * 0.1, cx = x + w6 + size * 0.14;
-    ctx.beginPath(); ctx.arc(cx, y - size * 0.52, dot, 0, 7); ctx.fill();
-    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(cx, y - size * 0.16, dot, 0, 7); ctx.fill();
-    ctx.fillStyle = c.ink; ctx.fillText('ZH', cx + size * 0.14, y);
-    var full = cx + size * 0.14 + ctx.measureText('ZH').width - x;
-    ctx.font = '600 ' + Math.round(size * 0.2) + 'px Inter';
-    ctx.letterSpacing = Math.round(size * 0.12) + 'px';
-    ctx.fillText('we run', x + 2, y + size * 0.36);
+    var size = h * 0.72;
+    ctx.save(); ctx.fillStyle = col; ctx.textBaseline = 'alphabetic';
+    ctx.font = '800 ' + size + 'px Archivo';
+    var by = y + size * 0.9;
+    ctx.fillText('6', x, by);
+    var w6 = ctx.measureText('6').width, dot = size * 0.1, cx = x + w6 + size * 0.14;
+    ctx.beginPath(); ctx.arc(cx, by - size * 0.52, dot, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, by - size * 0.16, dot, 0, 7); ctx.fill();
+    ctx.fillText('ZH', cx + size * 0.14, by);
+    ctx.font = '600 ' + Math.round(size * 0.2) + 'px Inter'; ctx.letterSpacing = Math.round(size * 0.12) + 'px';
+    ctx.fillText('we run', x + 2, by + size * 0.36);
     ctx.restore();
-    return full;
+    return size * 2.6;
   }
 
-  function fitText(ctx, text, maxW, size, weight, family) {
-    do { ctx.font = weight + ' ' + size + 'px "' + family + '"'; size -= 4; } while (ctx.measureText(text).width > maxW && size > 20);
+  /* ---------- type helpers ---------- */
+  function cond(ctx, px, fam) { ctx.font = '800 ' + px + 'px "' + fam + '", Archivo, sans-serif'; try { ctx.fontStretch = 'extra-condensed'; } catch (e) {} }
+  function plain(ctx) { try { ctx.fontStretch = 'normal'; } catch (e) {} ctx.letterSpacing = '0px'; }
+  function caps(ctx, text, x, y, px, col, align) {
+    plain(ctx); ctx.font = '600 ' + px + 'px Inter'; ctx.letterSpacing = Math.round(px * 0.16) + 'px';
+    ctx.fillStyle = col; ctx.textAlign = align || 'left'; ctx.fillText(text.toUpperCase(), x, y); ctx.textAlign = 'left'; ctx.letterSpacing = '0px';
+  }
+  function fit(ctx, text, maxW, px, fam) { do { cond(ctx, px, fam); px -= 4; } while (ctx.measureText(text).width > maxW && px > 30); return px + 4; }
+
+  /* ---------- grain ---------- */
+  var grainTile = null;
+  function grain(ctx, W, H, a) {
+    if (!grainTile) {
+      grainTile = canvas(256, 256);
+      var g = grainTile.getContext('2d'), id = g.createImageData(256, 256);
+      for (var i = 0; i < id.data.length; i += 4) { var v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+      g.putImageData(id, 0, 0);
+    }
+    ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = ctx.createPattern(grainTile, 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  function vignette(ctx, W, H, strength) {
+    var g = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.2, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + strength + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
-  /* ---------------- weekly run poster ---------------- */
-  function runPoster(story) {
-    var c = colors();
-    var T = NS.time, run = T.nextRun();
-    var W = 1080, H = story ? 1920 : 1350;
-    var cv = canvas(W, H), ctx = cv.getContext('2d');
-    return ready(c).then(function () {
-      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-      track(ctx, W + (story ? 170 : 150), H * (story ? .55 : .56), story ? 9.5 : 7.5, c, true);
-      ctx.fillStyle = c.accent; ctx.fillRect(0, 0, W, 16);
-      logo(ctx, 80, 170, 110, c);
-      ctx.fillStyle = c.muted; ctx.font = '500 30px "JetBrains Mono"'; ctx.textAlign = 'right';
-      ctx.fillText('#SpeedUpYourSunrise', W - 80, 120); ctx.textAlign = 'left';
-
-      var p = T.parts(run.start);
-      var date = run.start.toLocaleDateString('en-GB', { timeZone: T.TZ, weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
-      var top = story ? 520 : 330;
-      ctx.fillStyle = c.accent; ctx.font = '700 36px "JetBrains Mono"';
-      ctx.fillText(run.special ? 'SPECIAL EDITION' : 'NEXT RUN', 80, top);
-      ctx.fillStyle = c.ink; fitText(ctx, date, W - 160, 150, 800, c.display);
-      ctx.letterSpacing = '-6px'; ctx.fillText(date, 74, top + 150); ctx.letterSpacing = '0px';
-      ctx.fillStyle = c.accent; ctx.font = '800 260px "' + c.display + '"'; ctx.letterSpacing = '-12px';
-      ctx.fillText(T.pad(p.h) + ':' + T.pad(p.mi), 64, top + 400); ctx.letterSpacing = '0px';
-      ctx.fillStyle = c.ink; fitText(ctx, run.title, W - 160, 58, 700, 'Space Grotesk');
-      ctx.fillText(run.title, 80, top + 490);
-
-      var lt = T.light(run.start), s = lt, gap = lt.gap;
-      var rows = [
-        ['MEET', 'Bürkliplatz, Zürich'],
-        ['FINISH', '@JUNG Schanzengraben'],
-        ['RUN', '±6 km · 6:00–6:30 /km'],
-        lt.headlamp ? ['LIGHT', '🔦 Headlamp run · first light ' + T.hm(s.civil)] : ['SUNRISE', T.hm(s.rise) + (gap > 0 ? '  ·  ' + gap + ' min after start' : '  ·  sun is up')]
-      ];
-      var y = top + (story ? 590 : 570);
-      rows.forEach(function (r) {
-        ctx.fillStyle = c.line; ctx.fillRect(80, y - 52, W - 160, 2);
-        ctx.fillStyle = c.muted; ctx.font = '500 28px "JetBrains Mono"'; ctx.fillText(r[0], 80, y);
-        ctx.fillStyle = c.ink; ctx.font = '600 36px Inter'; ctx.fillText(r[1], 300, y);
-        y += story ? 110 : 80;
-      });
-      footer(ctx, W, H, c, 'FREE · NO SIGN-UP · ALL PACES');
-      return cv;
+  /* ---------- routes / map geometry (from js/map-data.js) ---------- */
+  function routeBox(list) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    list.forEach(function (r) {
+      var n = r.d.match(/-?\d+(\.\d+)?/g).map(Number);
+      for (var i = 0; i < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
     });
+    return [x0, y0, x1, y1];
+  }
+  function fitBox(b, rx, ry, rw, rh) {
+    var bw = b[2] - b[0], bh = b[3] - b[1], k = Math.min(rw / bw, rh / bh);
+    return { k: k, ox: rx + (rw - bw * k) / 2 - b[0] * k, oy: ry + (rh - bh * k) / 2 - b[1] * k };
+  }
+  function pickRoutes(sel) {
+    var D = NS.mapData; if (!D) return [];
+    return sel === 'all' || sel == null ? D.routes : D.routes.filter(function (r) { return r.date === sel; });
   }
 
-  function footer(ctx, W, H, c, left) {
-    ctx.fillStyle = c.accent; ctx.fillRect(0, H - 120, W, 120);
-    ctx.fillStyle = c.accentInk; ctx.font = '700 28px "JetBrains Mono"';
-    ctx.fillText(left, 80, H - 50);
-    ctx.textAlign = 'right'; ctx.fillText('@the6zhclub', W - 80, H - 50); ctx.textAlign = 'left';
+  function drawTrails(ctx, list, tf, c, light) {
+    ctx.save(); ctx.translate(tf.ox, tf.oy); ctx.scale(tf.k, tf.k);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var paths = list.map(function (r) { return new Path2D(r.d); });
+    var single = list.length === 1;
+    if (!light) ctx.globalCompositeOperation = 'lighter';
+    // glow
+    ctx.strokeStyle = c.accent; ctx.shadowColor = c.accent; ctx.shadowBlur = 28;
+    ctx.globalAlpha = single ? 0.7 : 0.24; ctx.lineWidth = (single ? 20 : 14) / tf.k;
+    paths.forEach(function (p) { ctx.stroke(p); });
+    // core
+    ctx.shadowBlur = 0; ctx.globalAlpha = single ? 1 : 0.5;
+    ctx.strokeStyle = light ? c.accent : '#FFE2CC'; ctx.lineWidth = (single ? 5 : 2.6) / tf.k;
+    paths.forEach(function (p) { ctx.stroke(p); });
+    ctx.restore();
+    // start + finish
+    var D = NS.mapData;
+    function dot(p, fill, ring) {
+      var x = tf.ox + p[0] * tf.k, y = tf.oy + p[1] * tf.k;
+      ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fillStyle = fill; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = ring; ctx.stroke();
+    }
+    dot(D.start, c.accent, light ? c.light : '#0D0D0B');
+    dot(D.finish, light ? c.ink : c.bone, light ? c.light : '#0D0D0B');
   }
 
-  /* ---------------- game story ---------------- */
-  function gameStory(r) {
-    var c = colors(), W = 1080, H = 1920;
+  function drawMap(ctx, tf, W, H, c) {
+    var L = NS.mapData.layers;
+    ctx.save(); ctx.translate(tf.ox, tf.oy); ctx.scale(tf.k, tf.k); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    function fillL(d, col) { if (d) { ctx.fillStyle = col; ctx.fill(new Path2D(d)); } }
+    function strokeL(d, col, w, dash) { if (d) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(new Path2D(d)); } }
+    fillL(L.green, '#DAD9CB'); fillL(L.water, '#C6C9C8'); strokeL(L.waterline, '#C6C9C8', 6);
+    strokeL(L.path, '#BDB8AC', 1.6, [5, 5]); strokeL(L.rail, '#A9A498', 2.2);
+    strokeL(L.minor, '#FAF8F3', 6); strokeL(L.major, '#FFFFFF', 11);
+    ctx.restore();
+  }
+
+  function track(ctx, cx, cy, s, col, vertical) {
+    var L = 84.39 / 2, R0 = 36.5, LW = 1.22, N = 8;
+    function stad(r) {
+      ctx.moveTo(-L * s, -r * s); ctx.lineTo(L * s, -r * s);
+      ctx.arc(L * s, 0, r * s, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(-L * s, r * s); ctx.arc(-L * s, 0, r * s, Math.PI / 2, Math.PI * 1.5); ctx.closePath();
+    }
+    ctx.save(); ctx.translate(cx, cy); if (vertical) ctx.rotate(Math.PI / 2);
+    ctx.strokeStyle = col;
+    for (var i = 0; i <= N; i++) { ctx.globalAlpha = i === 0 ? 0.6 : 0.2; ctx.lineWidth = i === 0 ? 2.5 : 1.5; ctx.beginPath(); stad(R0 + i * LW); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  /* ---------- the main renderer ---------- */
+  /* opts: { format: story|post|square, style: trails|map|track, route: 'all'|date, content: next|route } */
+  function render(opts) {
+    opts = opts || {};
+    var c = colors(), T = NS.time, sz = SIZES[opts.format] || SIZES.story, W = sz[0], H = sz[1];
     var cv = canvas(W, H), ctx = cv.getContext('2d');
+    var light = opts.style === 'map';
+    var bg = light ? c.light : c.dark, fg = light ? c.ink : c.bone, mut = light ? '#6E695F' : c.muted;
     return ready(c).then(function () {
-      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-      track(ctx, W + 170, 1000, 9.5, c, true);
-      ctx.fillStyle = c.accent; ctx.fillRect(0, 0, W, 16);
-      logo(ctx, 80, 190, 120, c);
-      ctx.fillStyle = c.muted; ctx.font = '500 32px "JetBrains Mono"';
-      ctx.fillText('05:45 → OUT THE DOOR!', 80, 380);
-      ctx.fillText('DOOR SPLIT', 80, 520);
-      ctx.fillStyle = c.accent; ctx.font = '700 250px "JetBrains Mono"'; ctx.letterSpacing = '-10px';
-      ctx.fillText(r.split.toFixed(2) + 's', 64, 760); ctx.letterSpacing = '0px';
-      if (r.pb) {
-        ctx.fillStyle = c.accent; roundRect(ctx, 80, 810, 420, 70, 12); ctx.fill();
-        ctx.fillStyle = c.accentInk; ctx.font = '700 32px "JetBrains Mono"'; ctx.fillText('NEW PERSONAL BEST', 104, 857);
+      var M = 72, list = pickRoutes(opts.route), story = opts.format === 'story', square = opts.format === 'square';
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // header
+      logo(ctx, M, M, square ? 84 : 104, fg);
+      caps(ctx, '#SpeedUpYourSunrise', W - M, M + 34, 22, mut, 'right');
+      caps(ctx, 'Zürich · every Tuesday', W - M, M + 70, 22, mut, 'right');
+
+      // text block sizes (laid out from the bottom up so nothing overlaps)
+      var bigPx0 = square ? 150 : story ? 190 : 170, accPx = square ? 120 : story ? 160 : 140;
+      var yFoot = H - M, yRule = yFoot - 38, yExtra = yRule - 34, ySub = yExtra - 44;
+      var yAcc = ySub - 46, yBig = yAcc - accPx * 0.98, yKick = yBig - bigPx0 * 0.92 - 18;
+      var top = M + (square ? 130 : 170), artH = yKick - 60 - top;
+
+      // art area
+      if (opts.style === 'track') {
+        track(ctx, W / 2, top + artH / 2, Math.min(artH / 92.5, (W - 2 * M) / 177) * (story ? 1.25 : 0.95), fg, story);
+        var sTF = fitBox(routeBox(list), M + 40, top + 40, W - 2 * M - 80, artH - 80);
+        drawTrails(ctx, list, sTF, c, false);
+      } else if (list.length) {
+        var tf = fitBox(routeBox(list), M, top, W - 2 * M, artH);
+        if (light) {
+          var cx0 = M, cy0 = top - 20, cw = W - 2 * M, ch = artH + 40;
+          ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx0, cy0, cw, ch, 6); else ctx.rect(cx0, cy0, cw, ch); ctx.clip();
+          ctx.fillStyle = '#E4E0D6'; ctx.fillRect(cx0, cy0, cw, ch);
+          // keep the whole card covered by map data: zoom in until it is, then clamp the offsets
+          var MD = NS.mapData, k2 = Math.max(tf.k * 0.86, cw / MD.w, ch / MD.h);
+          var rb = routeBox(list), rcx = (rb[0] + rb[2]) / 2, rcy = (rb[1] + rb[3]) / 2;
+          var ox = cx0 + cw / 2 - rcx * k2, oy = cy0 + ch / 2 - rcy * k2;
+          ox = Math.min(cx0, Math.max(cx0 + cw - MD.w * k2, ox)); oy = Math.min(cy0, Math.max(cy0 + ch - MD.h * k2, oy));
+          var tf2 = { k: k2, ox: ox, oy: oy };
+          drawMap(ctx, tf2, W, H, c); drawTrails(ctx, list, tf2, c, true); ctx.restore();
+          ctx.strokeStyle = 'rgba(17,17,15,.25)'; ctx.lineWidth = 1.5; ctx.strokeRect(cx0, cy0, cw, ch);
+          caps(ctx, 'Zürich · 47.366 N 8.541 E', cx0 + cw - 18, cy0 + ch - 20, 18, '#6E695F', 'right');
+        } else drawTrails(ctx, list, tf, c, light);
       }
-      ctx.fillStyle = c.ink; ctx.letterSpacing = '-4px';
-      wrap(ctx, r.verdict, 80, 1010, W - 160, 110, 104, c.display);
-      ctx.letterSpacing = '0px';
-      var gx = 80, gw = (W - 160 - 3 * 20) / 4;
-      r.grades.forEach(function (g, i) {
-        var x = gx + i * (gw + 20);
-        ctx.fillStyle = 'rgba(255,255,255,0.07)'; roundRect(ctx, x, 1260, gw, 170, 18); ctx.fill();
-        ctx.textAlign = 'center'; ctx.font = '64px sans-serif'; ctx.fillText(g.icon, x + gw / 2, 1338);
-        ctx.fillStyle = g.grade === 'A' ? c.accent : c.ink; ctx.font = '700 52px "JetBrains Mono"'; ctx.fillText(g.grade, x + gw / 2, 1405);
-        ctx.fillStyle = c.ink; ctx.textAlign = 'left';
-      });
-      [['CAFFEINE', r.caf], ['CARBS', r.carb], ['STOMACH', r.stom]].forEach(function (b, i) {
-        var y = 1510 + i * 72;
-        ctx.fillStyle = c.muted; ctx.font = '500 28px "JetBrains Mono"'; ctx.fillText(b[0], 80, y);
-        ctx.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(ctx, 330, y - 26, 670, 28, 14); ctx.fill();
-        ctx.fillStyle = c.accent; roundRect(ctx, 330, y - 26, Math.max(28, 670 * b[1] / 100), 28, 14); ctx.fill();
-      });
-      footer(ctx, W, H, c, '#SpeedUpYourSunrise · HOKA × PEAQ');
+
+      // text block
+      var run = T.nextRun(), single = list.length === 1 && opts.content === 'route';
+      var kicker, big, accentLine, sub, extra = '';
+      if (single) {
+        var r = list[0], d = new Date(r.date + 'T12:00:00');
+        kicker = 'A Tuesday route';
+        big = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        accentLine = r.km.toFixed(1) + ' KM';
+        sub = 'Bürkliplatz → JUNG Schanzengraben';
+      } else {
+        var lt = T.light(run.start);
+        kicker = run.special ? run.title : 'Next run';
+        big = run.start.toLocaleDateString('en-GB', { timeZone: T.TZ, weekday: 'short', day: 'numeric', month: 'short' });
+        accentLine = '06:15';
+        sub = 'Bürkliplatz → coffee @ JUNG · ±6 km';
+        if (lt.headlamp) extra = '🔦 Headlamp run · first light ' + T.hm(lt.civil);
+        else if (lt.state === 'dawn') extra = 'Sunrise ' + T.hm(lt.rise) + ' · we run into it';
+        if (opts.route !== 'all' && list.length === 1) extra = (extra ? extra + ' · ' : '') + 'route of ' + new Date(list[0].date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      }
+      caps(ctx, kicker, M, yKick, 24, c.accent);
+      var px = fit(ctx, big.toUpperCase(), W - 2 * M, bigPx0, c.display);
+      cond(ctx, px, c.display); ctx.fillStyle = fg; ctx.fillText(big.toUpperCase(), M - 4, yBig);
+      cond(ctx, accPx, c.display); ctx.fillStyle = c.accent; ctx.fillText(accentLine, M - 4, yAcc);
+      plain(ctx); ctx.font = '500 30px Inter'; ctx.fillStyle = fg; ctx.fillText(sub, M, ySub);
+      if (extra) { ctx.font = '500 26px Inter'; ctx.fillStyle = mut; ctx.fillText(extra, M, yExtra); }
+
+      // footer
+      ctx.fillStyle = light ? 'rgba(17,17,15,.18)' : 'rgba(236,232,223,.16)'; ctx.fillRect(M, yRule, W - 2 * M, 1.5);
+      caps(ctx, '@the6zhclub', M, H - M, 22, fg);
+      caps(ctx, 'free · no sign-up · all paces', W - M, H - M, 22, mut, 'right');
+
+      if (!light) vignette(ctx, W, H, 0.45);
+      grain(ctx, W, H, light ? 0.16 : 0.22);
       return cv;
     });
   }
 
-  function wrap(ctx, text, x, y, maxW, lh, size, fam) {
-    ctx.font = '800 ' + size + 'px "' + fam + '"';
-    var words = text.split(' '), line = '';
-    words.forEach(function (w) {
-      var test = line ? line + ' ' + w : w;
-      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = w; }
-      else line = test;
-    });
-    ctx.fillText(line, x, y);
+  function caption(opts) {
+    var T = NS.time, run = T.nextRun();
+    var date = run.start.toLocaleDateString('en-GB', { timeZone: T.TZ, weekday: 'long', day: 'numeric', month: 'long' });
+    var lt = T.light(run.start);
+    return run.title.toLowerCase() + ' | ' + date.toLowerCase() + ' | 6:15am\n' +
+      'meet @ bürkliplatz, zurich | 6km social run | followed by ☕️ @ jung' + (lt.headlamp ? '\n🔦 bring a headlamp' : '') +
+      '\n\n#SpeedUpYourSunrise @the6zhclub';
   }
 
-  /* ---------------- share / download ---------------- */
+  /* ---------- game story (05:45 → out the door) ---------- */
+  function gameStory(r) {
+    var c = colors(), W = 1080, H = 1920, M = 72;
+    var cv = canvas(W, H), ctx = cv.getContext('2d');
+    return ready(c).then(function () {
+      ctx.fillStyle = c.dark; ctx.fillRect(0, 0, W, H);
+      var list = pickRoutes('all');
+      if (list.length) { ctx.globalAlpha = 0.45; drawTrails(ctx, list, fitBox(routeBox(list), M, 620, W - 2 * M, 900), c, false); ctx.globalAlpha = 1; }
+      logo(ctx, M, M, 104, c.bone);
+      caps(ctx, '05:45 → out the door', W - M, M + 34, 22, c.muted, 'right');
+      caps(ctx, 'Door split', M, 430, 24, c.accent);
+      cond(ctx, 300, c.display); ctx.fillStyle = c.accent; ctx.fillText(r.split.toFixed(2) + 's', M - 6, 700);
+      if (r.pb) caps(ctx, 'New personal best', M, 770, 26, c.bone);
+      var px = fit(ctx, r.verdict, W - 2 * M, 130, c.display);
+      cond(ctx, px, c.display); ctx.fillStyle = c.bone;
+      wrap(ctx, r.verdict, M - 4, 1240, W - 2 * M, px * 0.95, px, c.display);
+      var gw = (W - 2 * M - 3 * 16) / 4;
+      r.grades.forEach(function (g, i) {
+        var x = M + i * (gw + 16);
+        ctx.strokeStyle = 'rgba(236,232,223,.25)'; ctx.lineWidth = 2; ctx.strokeRect(x, 1430, gw, 150);
+        plain(ctx); ctx.textAlign = 'center'; ctx.font = '56px sans-serif'; ctx.fillStyle = c.bone; ctx.fillText(g.icon, x + gw / 2, 1500);
+        cond(ctx, 56, c.display); ctx.fillStyle = g.grade === 'A' ? c.accent : c.bone; ctx.fillText(g.grade, x + gw / 2, 1562); ctx.textAlign = 'left';
+      });
+      [['Caffeine', r.caf], ['Carbs', r.carb], ['Stomach', r.stom]].forEach(function (b, i) {
+        var y = 1660 + i * 50;
+        caps(ctx, b[0], M, y, 20, c.muted);
+        ctx.fillStyle = 'rgba(236,232,223,.12)'; ctx.fillRect(300, y - 14, 708, 8);
+        ctx.fillStyle = c.accent; ctx.fillRect(300, y - 14, 708 * b[1] / 100, 8);
+      });
+      caps(ctx, '@the6zhclub · #SpeedUpYourSunrise', M, H - M, 22, c.bone);
+      vignette(ctx, W, H, 0.4); grain(ctx, W, H, 0.22);
+      return cv;
+    });
+  }
+  function wrap(ctx, text, x, y, maxW, lh, px, fam) {
+    cond(ctx, px, fam);
+    var words = text.split(' '), line = '', lines = [];
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    lines.push(line);
+    lines.forEach(function (l, i) { ctx.fillText(l, x, y - (lines.length - 1 - i) * lh); });
+  }
+
+  /* ---------- share / download ---------- */
+  function toFile(cv, name) { return new Promise(function (res) { cv.toBlob(function (b) { res(new File([b], name, { type: 'image/png' })); }, 'image/png'); }); }
   function deliver(cv, name, text, preferShare) {
-    return new Promise(function (res) { cv.toBlob(res, 'image/png'); }).then(function (blob) {
-      var file = new File([blob], name, { type: 'image/png' });
+    return toFile(cv, name).then(function (file) {
       if (preferShare && navigator.canShare && navigator.canShare({ files: [file] })) {
         return navigator.share({ files: [file], text: text }).then(function () { return 'shared'; }).catch(function () { return 'cancelled'; });
       }
-      download(blob, name);
+      download(file, name);
       return 'downloaded';
+    });
+  }
+  /* "Share to Instagram": native share sheet on phones (pick Instagram → Story / Post / DM).
+     Elsewhere: save the PNG, copy the caption, open Instagram. */
+  function shareToInstagram(cv, name, text) {
+    return deliver(cv, name, text, true).then(function (res) {
+      if (res === 'downloaded') {
+        if (NS.copy) NS.copy(text, 'Image saved, caption copied: post it on Instagram');
+        try { window.open('https://www.instagram.com/', '_blank', 'noopener'); } catch (e) {}
+      }
+      return res;
     });
   }
   function download(blob, name) {
@@ -231,5 +331,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
-  NS.poster = { runPoster: runPoster, gameStory: gameStory, deliver: deliver, download: download };
+  NS.poster = { render: render, caption: caption, gameStory: gameStory, deliver: deliver, shareToInstagram: shareToInstagram, download: download };
 })();
