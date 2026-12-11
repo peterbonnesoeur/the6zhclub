@@ -48,13 +48,10 @@
     var note = run.note;
     if (!note && run.skipped.length) note = 'Holiday break before this one. Enjoy the rest.';
     var lt = T.light(run.start);
-    var sunTxt = lt.state === 'dark' ? 'First light ' + T.hm(lt.civil) + ': <b>bring a headlamp</b>.'
-      : lt.state === 'dawn' ? 'Sunrise ' + T.hm(lt.rise) + ': we run into the dawn.'
-      : 'Sun up at ' + T.hm(lt.rise) + '. Sunglasses optional.';
     lampbar(run, lt);
     root.dataset.headlamp = lt.headlamp ? 'on' : 'off';
-    $('#ticket-note').innerHTML = (note ? note + ' ' : '') + sunTxt;
-    $('#hero-status').textContent = run.live ? 'On the road right now · Bürkliplatz → @JUNG' : 'Zürich · Tuesdays · free';
+    $('#ticket-note').textContent = note || ''; $('#ticket-note').hidden = !note;
+    $('#hero-status').textContent = 'On the road right now · Bürkliplatz → @JUNG'; $('#hero-status').parentNode.hidden = !run.live;
   }
   function tick() {
     if (!run) return;
@@ -88,11 +85,11 @@
     if (gap > 0) {
       $('#sun-gap').textContent = gap + ' min';
       $('#sun-gap-label').textContent = 'of darkness before sunrise on ' + fmtDate(run.start, { weekday: 'long', day: 'numeric', month: 'short' }) + '.';
-      $('#sun-tip').textContent = lt.headlamp ? '🔦 Headlamp run: still dark when we finish (first light ' + T.hm(s.civil) + '). Wear something reflective.' : '🌅 Dark at the start, first light during the run. Catch the sunrise over the lake.';
+      $('#sun-tip').textContent = lt.headlamp ? '' : 'Catch the sunrise over the lake.'; $('#sun-tip').hidden = lt.headlamp;
     } else {
       $('#sun-gap').textContent = '+' + (-gap) + ' min';
       $('#sun-gap-label').textContent = 'The sun beats us by ' + (-gap) + ' minutes on ' + fmtDate(run.start, { weekday: 'long', day: 'numeric', month: 'short' }) + '.';
-      $('#sun-tip').textContent = '☀️ Daylight run. Bring sunglasses and a reason to be smug at work.';
+      $('#sun-tip').textContent = 'Daylight run. Bring sunglasses and a reason to be smug at work.'; $('#sun-tip').hidden = false;
     }
     chart();
   }

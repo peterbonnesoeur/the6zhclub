@@ -569,3 +569,4 @@ a.lampbar__in:hover .lampbar__msg { text-decoration: underline; text-decoration-
 
 .nav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 200px; background: var(--bg); pointer-events: none; }
 #next { scroll-margin-top: 16px; }
+.status[hidden], #ticket-note[hidden], #sun-tip[hidden] { display: none; }
