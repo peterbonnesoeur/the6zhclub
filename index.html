@@ -36,6 +36,7 @@
 <header class="nav" id="top">
   <div class="nav__inner">
     <a href="#top" class="logo" aria-label="THE 6:ZH CLUB — home">
+      <img class="logo__img" src="assets/logo.png" data-remote="https://img1.wsimg.com/isteam/ip/5844c0cf-a8c6-41e2-8150-db0c2c524167/FINAL%20IG%20Logo-5.png" alt="THE 6:ZH CLUB · we run" width="2560" height="960" decoding="async" />
       <span class="logo__mark">6<span class="logo__colon"><i></i><i></i></span>ZH</span>
       <span class="logo__sub">w e r u n</span>
     </a>
@@ -63,17 +64,14 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero">
-  <svg class="hero__track" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="none" stroke="currentColor">
-      <rect x="120" y="70"  width="960" height="460" rx="230" stroke-width="1.5"/>
-      <rect x="160" y="110" width="880" height="380" rx="190" stroke-width="1.5"/>
-      <rect x="200" y="150" width="800" height="300" rx="150" stroke-width="1.5"/>
-      <rect x="240" y="190" width="720" height="220" rx="110" stroke-width="1.5"/>
-      <line x1="600" y1="60" x2="600" y2="200" stroke-width="3" stroke-dasharray="6 6"/>
+  <svg class="hero__track" viewBox="0 0 600 600" aria-hidden="true">
+    <g fill="none" stroke="currentColor"><circle cx="300" cy="300" r="140" stroke-width="1.5"/><circle cx="300" cy="300" r="170" stroke-width="1.5"/><circle cx="300" cy="300" r="200" stroke-width="1.5"/><circle cx="300" cy="300" r="230" stroke-width="1.5"/><circle cx="300" cy="300" r="260" stroke-width="1.5"/><circle cx="300" cy="300" r="290" stroke-width="1.5"/>
+      <line x1="300" y1="2" x2="300" y2="168" stroke-width="3" stroke-dasharray="6 6"/>
     </g>
-    <path id="lane" d="M 400 110 H 850 A 190 190 0 0 1 850 490 H 350 A 190 190 0 0 1 350 110 Z" fill="none"/>
-    <circle r="10" class="hero__runner"><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#lane"/></animateMotion></circle>
-    <circle r="22" class="hero__runner-glow"><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
+    <circle class="hero__sun" cx="300" cy="300" r="96"/>
+    <path id="lane" d="M 300 85 A 215 215 0 1 1 299.99 85 Z" fill="none"/>
+    <circle r="11" class="hero__runner"><animateMotion dur="12s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
+    <circle r="24" class="hero__runner-glow"><animateMotion dur="12s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
   </svg>
 
   <div class="wrap hero__grid">
@@ -275,6 +273,7 @@
   <div class="wrap footer__grid">
     <div>
       <a href="#top" class="logo logo--lg" aria-label="THE 6:ZH CLUB">
+        <img class="logo__img" src="assets/logo.png" data-remote="https://img1.wsimg.com/isteam/ip/5844c0cf-a8c6-41e2-8150-db0c2c524167/FINAL%20IG%20Logo-5.png" alt="THE 6:ZH CLUB · we run" width="2560" height="960" decoding="async" />
         <span class="logo__mark">6<span class="logo__colon"><i></i><i></i></span>ZH</span>
         <span class="logo__sub">w e r u n</span>
       </a>
@@ -379,6 +378,17 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+  /* Official logo: assets/logo.png if present, else the official hosted PNG, else the typed lockup */
+  document.querySelectorAll('.logo__img').forEach(function (img) {
+    function fail() {
+      if (img.dataset.remote && img.src.indexOf(img.dataset.remote) === -1) { img.src = img.dataset.remote; return; }
+      img.closest('.logo').classList.add('no-img');
+    }
+    img.addEventListener('error', fail);
+    if (img.complete && !img.naturalWidth) fail();
+  });
+</script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="js/time.js"></script>
 <script src="js/poster.js"></script>

@@ -52,7 +52,13 @@ kbd { font: 500 .8em "JetBrains Mono", monospace; border: 1px solid var(--line);
 .link-btn { background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; font-size: .85rem; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-/* ---------- Logo (typographic, mirrors the official lockup) ---------- */
+/* ---------- Logo: official PNG (white on transparent), typed lockup as fallback ---------- */
+.logo__img { height: 40px; width: auto; display: block; }
+.logo--lg .logo__img { height: 84px; }
+[data-theme="light"] .logo__img { filter: invert(1); }
+.section--ink .logo__img { filter: none; }
+.logo:not(.no-img) .logo__mark, .logo:not(.no-img) .logo__sub { display: none; }
+.logo.no-img .logo__img { display: none; }
 .logo { display: inline-flex; flex-direction: column; text-decoration: none; line-height: 1; }
 .logo__mark { font: 800 1.6rem/0.9 "Space Grotesk", sans-serif; letter-spacing: -0.04em; display: inline-flex; align-items: center; }
 .logo__colon { display: inline-flex; flex-direction: column; gap: .16em; margin: 0 .09em; }
@@ -72,7 +78,8 @@ kbd { font: 500 .8em "JetBrains Mono", monospace; border: 1px solid var(--line);
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; padding: clamp(40px, 8vw, 96px) 0 40px; isolation: isolate; }
-.hero__track { position: absolute; top: 2%; left: 38%; width: 82%; height: 92%; color: var(--line); z-index: -1; }
+.hero__track { position: absolute; top: 50%; right: -6%; width: min(66vw, 860px); height: auto; aspect-ratio: 1; transform: translateY(-50%); color: var(--line); z-index: -1; }
+.hero__sun { fill: var(--accent-soft); }
 .hero__runner { fill: var(--accent); }
 .hero__runner-glow { fill: var(--accent); opacity: .18; }
 .hero__grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: clamp(24px, 4vw, 64px); align-items: end; }
@@ -289,7 +296,7 @@ a.crew-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
-  .hero__track { left: 20%; width: 120%; height: 70%; }
+  .hero__track { width: 110vw; right: -40vw; top: 6%; transform: none; }
   .nav__links { display: none; }
   .hero__grid, .sun-grid, .www { grid-template-columns: 1fr; }
   .telemetry { grid-template-columns: 1fr 1fr; }
@@ -304,9 +311,10 @@ a.crew-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(
   .wrap { width: calc(100% - 32px); }
   .hide-sm { display: none !important; }
   .nav__inner { height: 58px; gap: 10px; }
+  .logo__img { height: 34px; }
   .nav .btn--sm { padding: 0 12px; }
   .hero { padding-top: 28px; }
-  .hero__track { width: 170%; left: 12%; top: -6%; height: 60%; opacity: .55; }
+  .hero__track { width: 120vw; right: -52vw; top: 0; opacity: .7; }
   .eyebrow { font-size: .7rem; letter-spacing: .08em; }
   .ticket { box-shadow: 5px 5px 0 var(--accent); padding: 18px; }
   .cta-row .btn--lg { flex: 1 1 100%; }

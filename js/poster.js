@@ -26,7 +26,7 @@
       document.fonts.load('700 40px "JetBrains Mono"'),
       document.fonts.load('500 40px "JetBrains Mono"'),
       document.fonts.load('600 40px Inter')
-    ]).catch(function () {});
+    ]).catch(function () {}).then(loadLogo);
   }
 
   function canvas(w, h) {
@@ -34,12 +34,9 @@
     return cv;
   }
 
-  function track(ctx, cx, cy, w, h, c, n) {
+  function track(ctx, cx, cy, r, c, n) {
     ctx.save(); ctx.strokeStyle = c.line; ctx.lineWidth = 3;
-    for (var i = 0; i < n; i++) {
-      var ww = w - i * 70, hh = h - i * 70, r = hh / 2;
-      roundRect(ctx, cx - ww / 2, cy - hh / 2, ww, hh, r); ctx.stroke();
-    }
+    for (var i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(cx, cy, r - i * 60, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
   }
   function roundRect(ctx, x, y, w, h, r) {
@@ -48,8 +45,36 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
-  /* Typographic 6:ZH lockup */
+  /* Official logo for canvas. Only a same-origin or CORS-enabled image keeps the canvas exportable. */
+  var logoImg = null;
+  function loadLogo() {
+    if (logoImg !== null) return Promise.resolve(logoImg);
+    var el = document.querySelector('.logo__img');
+    var srcs = ['assets/logo.png'].concat(el && el.dataset.remote ? [el.dataset.remote] : []);
+    function attempt(i) {
+      if (i >= srcs.length) { logoImg = false; return Promise.resolve(false); }
+      return new Promise(function (res) {
+        var im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = function () {
+          try { var t = canvas(1, 1).getContext('2d'); t.drawImage(im, 0, 0); t.getImageData(0, 0, 1, 1); logoImg = im; res(im); }
+          catch (e) { res(attempt(i + 1)); }
+        };
+        im.onerror = function () { res(attempt(i + 1)); };
+        im.src = srcs[i];
+      });
+    }
+    return attempt(0);
+  }
   function logo(ctx, x, y, size, c) {
+    if (logoImg) {
+      var h = size * 1.25, w = h * logoImg.width / logoImg.height;
+      ctx.drawImage(logoImg, x - size * 0.05, y - size * 0.95, w, h);
+      return w;
+    }
+    return drawnLogo(ctx, x, y, size, c);
+  }
+  /* Typographic 6:ZH lockup (fallback) */
+  function drawnLogo(ctx, x, y, size, c) {
     ctx.save(); ctx.fillStyle = c.ink; ctx.textBaseline = 'alphabetic';
     ctx.font = '700 ' + size + 'px "Space Grotesk"';
     ctx.fillText('6', x, y);
@@ -78,7 +103,7 @@
     var cv = canvas(W, H), ctx = cv.getContext('2d');
     return ready(c).then(function () {
       ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-      track(ctx, W / 2, H * (story ? .58 : .6), 1300, story ? 1100 : 760, c, 6);
+      track(ctx, W * .78, H * (story ? .5 : .52), story ? 760 : 600, c, 7);
       ctx.fillStyle = c.accent; ctx.fillRect(0, 0, W, 16);
       logo(ctx, 80, 170, 110, c);
       ctx.fillStyle = c.muted; ctx.font = '500 30px "JetBrains Mono"'; ctx.textAlign = 'right';
@@ -128,7 +153,7 @@
     var cv = canvas(W, H), ctx = cv.getContext('2d');
     return ready(c).then(function () {
       ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-      track(ctx, W / 2, 1000, 1400, 1200, c, 7);
+      track(ctx, W * .8, 960, 780, c, 8);
       ctx.fillStyle = c.accent; ctx.fillRect(0, 0, W, 16);
       logo(ctx, 80, 190, 120, c);
       ctx.fillStyle = c.muted; ctx.font = '500 32px "JetBrains Mono"';

@@ -22,7 +22,8 @@ Open `index.html` through any static server (`python3 -m http.server`) or straig
 - **Brand colors**: open the Studio, pick, click **⬇ theme.css**, and replace `css/theme.css`. Commit.
 - **Holidays / special runs**: `SCHEDULE` at the top of `js/time.js` (`breaks` and `specials`, as YYYY-MM-DD).
 - **Counts and links**: plain text in `index.html`.
-- **Official logo**: the header uses a typographic lockup. To use the official PNG, put it in `assets/` and swap the `.logo` markup.
+- **Official logo**: save the official white-on-transparent PNG as `assets/logo.png`. Light mode inverts it, and the posters and story exports use it. Until that file exists, the site loads the official hosted PNG; if that fails too, it shows a typed 6:ZH lockup.
+- **Round track**: the hero's concentric lanes (with the runner and the rising-sun core) are inline SVG in `index.html`. Posters draw the same lanes in `js/poster.js`.
 
 ## Deploy (free)
 
