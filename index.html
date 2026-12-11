@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>THE 6:ZH CLUB — #SpeedUpYourSunrise · Zürich Tuesday 06:15 run club</title>
+  <meta name="description" content="Free social run every Tuesday at 06:15 from Bürkliplatz, Zürich. ±6 km at 6:00–6:30 /km, finishing with coffee & Gipfeli at JUNG Schanzengraben." />
+  <meta name="theme-color" content="#FC4C02" />
+  <meta property="og:title" content="THE 6:ZH CLUB — #SpeedUpYourSunrise" />
+  <meta property="og:description" content="Every Tuesday 06:15 · Bürkliplatz, Zürich · ±6 km · free, no sign-up." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Archivo:wght@800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Brand tokens. Replace this file with the theme.css exported from the Studio panel. -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <script>
+    /* Apply saved mode/theme before paint to avoid a flash */
+    (function () {
+      try {
+        var m = localStorage.getItem('6zh-mode') || 'auto';
+        document.documentElement.dataset.mode = m;
+        if (m !== 'auto') document.documentElement.dataset.theme = m;
+        else { var h = new Date().getHours(); document.documentElement.dataset.theme = (h < 7 || h >= 18) ? 'dark' : 'light'; }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="top">
+  <div class="nav__inner">
+    <a href="#top" class="logo" aria-label="THE 6:ZH CLUB — home">
+      <span class="logo__mark">6<span class="logo__colon"><i></i><i></i></span>ZH</span>
+      <span class="logo__sub">w e r u n</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#info">Info</a>
+      <a href="#sunrise">Sunrise</a>
+      <a href="#map">Map</a>
+      <a href="#crew">Crew</a>
+      <a href="#play">Play 05:45</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="chip-btn" id="mode-btn" type="button" aria-label="Switch light / dark mode">
+        <span class="mode-dot" aria-hidden="true"></span><span id="mode-label">AUTO</span>
+      </button>
+      <button class="chip-btn studio-open hide-sm" type="button" aria-controls="studio">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor"/><circle cx="12" cy="7.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="10" r="1.6" fill="var(--accent)"/></svg>
+        Studio
+      </button>
+      <a class="btn btn--accent btn--sm" href="https://www.strava.com/clubs/1153380" target="_blank" rel="noopener">Join on Strava ↗</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <svg class="hero__track" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor">
+      <rect x="120" y="70"  width="960" height="460" rx="230" stroke-width="1.5"/>
+      <rect x="160" y="110" width="880" height="380" rx="190" stroke-width="1.5"/>
+      <rect x="200" y="150" width="800" height="300" rx="150" stroke-width="1.5"/>
+      <rect x="240" y="190" width="720" height="220" rx="110" stroke-width="1.5"/>
+      <line x1="600" y1="60" x2="600" y2="200" stroke-width="3" stroke-dasharray="6 6"/>
+    </g>
+    <path id="lane" d="M 400 110 H 850 A 190 190 0 0 1 850 490 H 350 A 190 190 0 0 1 350 110 Z" fill="none"/>
+    <circle r="10" class="hero__runner"><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#lane"/></animateMotion></circle>
+    <circle r="22" class="hero__runner-glow"><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#lane"/></animateMotion></circle>
+  </svg>
+
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span id="hero-status">Zürich · Tuesdays · free</span></p>
+      <h1 class="display hero__title">Speed up<br/>your <span class="accent-text">sunrise.</span></h1>
+      <p class="lede">A community of diverse individuals that found a common interest in running. ±6&nbsp;km, social pace, then coffee &amp; Gipfeli.</p>
+      <div class="cta-row">
+        <a class="btn btn--accent btn--lg" href="https://www.strava.com/clubs/1153380" target="_blank" rel="noopener">Join 2,790+ on Strava ↗</a>
+        <a class="btn btn--ghost btn--lg" href="#map">Where we meet</a>
+      </div>
+      <a class="handle" href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">@the6zhclub · #SpeedUpYourSunrise</a>
+    </div>
+
+    <aside class="ticket" aria-label="Next run">
+      <div class="ticket__head">
+        <span class="mono">NEXT RUN</span>
+        <span class="mono" id="ticket-date">TUE</span>
+      </div>
+      <p class="ticket__title" id="ticket-title">6:ZH Tuesdays</p>
+      <div class="countdown mono" id="countdown" aria-live="polite">
+        <div><b id="cd-d">0</b><span>days</span></div>
+        <div><b id="cd-h">00</b><span>hrs</span></div>
+        <div><b id="cd-m">00</b><span>min</span></div>
+        <div><b id="cd-s">00</b><span>sec</span></div>
+      </div>
+      <p class="ticket__note" id="ticket-note"></p>
+      <div class="ticket__foot">
+        <button class="btn btn--ghost btn--sm" id="ics-btn" type="button">+ Calendar</button>
+        <button class="btn btn--ghost btn--sm" id="share-run-btn" type="button">Share run ↗</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Telemetry bar -->
+  <div class="wrap">
+    <div class="telemetry" id="info">
+      <a class="tele" href="https://maps.google.com/?q=B%C3%BCrkliplatz,+8001+Z%C3%BCrich" target="_blank" rel="noopener">
+        <span class="tele__k">Meet · 06:15</span><span class="tele__v">Bürkliplatz ↗</span><span class="tele__s">8001 Zürich · by the lake</span>
+      </a>
+      <a class="tele" href="https://maps.google.com/?q=B%C3%A4ckerei+JUNG+Schanzengraben,+Z%C3%BCrich" target="_blank" rel="noopener">
+        <span class="tele__k">Finish · Coffee &amp; Gipfeli</span><span class="tele__v">@JUNG ↗</span><span class="tele__s">Schanzengraben</span>
+      </a>
+      <div class="tele">
+        <span class="tele__k">Distance</span><span class="tele__v mono">±6 km</span><span class="tele__s">rotating routes</span>
+      </div>
+      <div class="tele">
+        <span class="tele__k">Pace</span><span class="tele__v mono">6:00–6:30</span><span class="tele__s">/km · nobody left behind</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPONSORS ============ -->
+<section class="sponsors" aria-label="Partners">
+  <div class="wrap sponsors__row">
+    <span class="mono muted">Powered by</span>
+    <a class="sponsor" href="https://www.hoka.com" target="_blank" rel="noopener"><b>HOKA</b><span>Official footwear</span></a>
+    <a class="sponsor" href="https://www.instagram.com/peaqhydration" target="_blank" rel="noopener"><b>PEAQ</b><span>Official hydration</span></a>
+    <a class="sponsor" href="https://maps.google.com/?q=B%C3%A4ckerei+JUNG+Schanzengraben,+Z%C3%BCrich" target="_blank" rel="noopener"><b>JUNG</b><span>Coffee &amp; Gipfeli</span></a>
+  </div>
+</section>
+
+<!-- ============ SUNRISE ============ -->
+<section class="section" id="sunrise">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow">01 · The sunrise gap</p>
+      <h2 class="display h2">Who gets there first: <span class="accent-text">you</span> or the sun?</h2>
+    </div>
+    <div class="sun-grid">
+      <div class="sun-stat">
+        <p class="sun-stat__big mono" id="sun-gap">—</p>
+        <p class="sun-stat__label" id="sun-gap-label">Computing Zürich sunrise…</p>
+        <dl class="sun-facts">
+          <div><dt>First light</dt><dd class="mono" id="sun-civil">—</dd></div>
+          <div><dt>Sunrise</dt><dd class="mono" id="sun-rise">—</dd></div>
+          <div><dt>We start</dt><dd class="mono">06:15</dd></div>
+        </dl>
+        <p class="sun-tip" id="sun-tip"></p>
+      </div>
+      <figure class="sun-chart">
+        <svg id="sun-svg" viewBox="0 0 800 260" role="img" aria-label="Sunrise time for every Tuesday over the next year compared to the 06:15 start"></svg>
+        <figcaption class="muted small">Every Tuesday for the next 12 months. Bars above the line: we start in the dark. Below it: the sun beat us. Computed in your browser for Bürkliplatz.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT / WHERE / WHEN + MAP ============ -->
+<section class="section section--surface" id="map">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow">02 · Show up</p>
+      <h2 class="display h2">what / where / when</h2>
+    </div>
+    <div class="www">
+      <div class="poster">
+        <p class="poster__row"><span>what</span><b>±6 km social run</b></p>
+        <p class="poster__row"><span>where</span><b>Bürkliplatz → @JUNG</b></p>
+        <p class="poster__row"><span>when</span><b>Tuesdays 06:15</b></p>
+        <p class="poster__row"><span>cost</span><b>free · no sign-up</b></p>
+        <p class="poster__foot mono">#SpeedUpYourSunrise</p>
+      </div>
+      <div class="map-card">
+        <div id="leaflet" class="map" aria-label="Map of Bürkliplatz and JUNG Schanzengraben"></div>
+        <div class="map-ctrl" role="group" aria-label="Map focus">
+          <button type="button" data-focus="overview" class="is-on">Overview</button>
+          <button type="button" data-focus="start">06:15 Start</button>
+          <button type="button" data-focus="finish">@JUNG Finish</button>
+          <button type="button" data-focus="lake">Lakefront</button>
+        </div>
+      </div>
+    </div>
+    <div class="faq">
+      <details><summary>Do I need to sign up?</summary><p>No. Turn up at Bürkliplatz at 06:15 on Tuesday. Joining the Strava club helps you see route and holiday updates.</p></details>
+      <details><summary>Am I fast enough?</summary><p>The pace is 6:00–6:30 /km and the group runs together. If you can run 6&nbsp;km, you're in.</p></details>
+      <details><summary>What should I bring in winter?</summary><p>A light (headlamp or clip-on), something reflective and layers. Check the sunrise gap above: from October to March we start in the dark.</p></details>
+      <details><summary>Bags?</summary><p>Travel light; we finish at JUNG Schanzengraben, not back at the start.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CREW ============ -->
+<section class="section" id="crew">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow">03 · Follow the crew</p>
+      <h2 class="display h2">More than Tuesdays.</h2>
+    </div>
+    <div class="crew">
+      <a class="crew-card" href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">
+        <span class="mono muted">Instagram</span>
+        <b class="crew-card__big">@the6zhclub</b>
+        <span>7.5K+ followers · photos from every run</span>
+        <span class="crew-card__go">Follow ↗</span>
+      </a>
+      <a class="crew-card" href="https://www.strava.com/clubs/1153380" target="_blank" rel="noopener">
+        <span class="mono muted">Strava</span>
+        <b class="crew-card__big">THE 6:ZH CLUB</b>
+        <span>2,790+ members · routes, events, holiday breaks</span>
+        <span class="crew-card__go">Join ↗</span>
+      </a>
+      <div class="crew-card crew-card--promo">
+        <span class="mono muted">Strava subscription · 20% off</span>
+        <b class="crew-card__big mono" id="promo-code">AGICHRISTINE</b>
+        <div class="cta-row">
+          <button class="btn btn--accent btn--sm" id="copy-promo" type="button">Copy code</button>
+          <a class="btn btn--ghost btn--sm" href="https://www.strava.com/subscribe/checkout?code=AGICHRISTINE" target="_blank" rel="noopener">Redeem ↗</a>
+        </div>
+      </div>
+    </div>
+    <ul class="groups" aria-label="Community groups">
+      <li>Marathon prep</li><li>Trail running</li><li>Cycling</li><li>Lake Zürich ice baths</li><li>XC skiing</li>
+    </ul>
+    <!-- Real feed slot: set CONFIG.beholdUrl in js/app.js to a Behold.so JSON feed and this grid fills itself. -->
+    <div id="ig-grid" class="ig-grid" hidden></div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section class="section section--ink" id="play">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow">04 · Play</p>
+      <h2 class="display h2">05:45 → <span class="accent-text">out the door!</span></h2>
+      <p class="lede">Four stations, one alarm, Tram 11 leaves at 06:02. Phone: tap. Laptop: <kbd>Space</kbd> <kbd>A</kbd> <kbd>D</kbd>.</p>
+    </div>
+
+    <div class="game" id="game">
+      <div class="hud mono">
+        <div class="hud__clock"><span class="muted">ZÜRICH</span><b id="g-clock">05:45</b></div>
+        <div><span class="muted">SPLIT</span><b id="g-split">00.00s</b></div>
+        <div><span class="muted">BEST</span><b id="g-best">—</b></div>
+        <div class="hud__gauges">
+          <label>☕<i><em id="gg-caf"></em></i></label>
+          <label>🍌<i><em id="gg-carb"></em></i></label>
+          <label>🫃<i><em id="gg-stom"></em></i></label>
+        </div>
+        <button class="hud__btn" id="g-mute" type="button" aria-label="Mute">🔊</button>
+      </div>
+
+      <div class="steps mono" aria-hidden="true">
+        <span data-step="0">⏰ Alarm</span><span data-step="1">☕ Shot</span><span data-step="2">🍌 Carbs</span><span data-step="3">👟 Door</span>
+      </div>
+
+      <div class="stage" id="g-stage" aria-live="polite">
+        <!-- filled by game.js -->
+      </div>
+      <div class="callout" id="g-callout" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div>
+      <a href="#top" class="logo logo--lg" aria-label="THE 6:ZH CLUB">
+        <span class="logo__mark">6<span class="logo__colon"><i></i><i></i></span>ZH</span>
+        <span class="logo__sub">w e r u n</span>
+      </a>
+      <p class="muted small">Tuesdays 06:15 · Bürkliplatz, Zürich.<br/>Run at your own risk, wave at the trams.</p>
+    </div>
+    <ul class="footer__links">
+      <li><a href="https://maps.google.com/?q=B%C3%BCrkliplatz,+8001+Z%C3%BCrich" target="_blank" rel="noopener">Start · Maps</a></li>
+      <li><a href="https://maps.google.com/?q=B%C3%A4ckerei+JUNG+Schanzengraben,+Z%C3%BCrich" target="_blank" rel="noopener">Finish · Maps</a></li>
+      <li><a href="https://www.strava.com/clubs/1153380" target="_blank" rel="noopener">Strava</a></li>
+      <li><a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://linktr.ee/the6zhclub" target="_blank" rel="noopener">Linktree</a></li>
+      <li><a href="https://www.hoka.com" target="_blank" rel="noopener">HOKA</a></li>
+      <li><a href="https://www.instagram.com/peaqhydration" target="_blank" rel="noopener">PEAQ</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ============ MOBILE DOCK ============ -->
+<nav class="dock" aria-label="Quick navigation">
+  <a href="#info"><span>⏱</span>Info</a>
+  <a href="#map"><span>📍</span>Map</a>
+  <a href="#play"><span>🎮</span>Play</a>
+  <a href="#crew"><span>👥</span>Crew</a>
+  <button type="button" class="studio-open" aria-controls="studio"><span>🎨</span>Studio</button>
+</nav>
+
+<!-- ============ STUDIO (color picker + export) ============ -->
+<div class="scrim" id="studio-scrim" hidden></div>
+<aside class="studio" id="studio" aria-label="Design studio" aria-hidden="true">
+  <div class="studio__head">
+    <div>
+      <p class="mono muted small">DESIGN STUDIO</p>
+      <h3 class="studio__title">Make it yours</h3>
+    </div>
+    <button class="chip-btn" id="studio-close" type="button" aria-label="Close studio">✕</button>
+  </div>
+
+  <div class="studio__body">
+    <fieldset class="field">
+      <legend>Accent</legend>
+      <div class="swatches" id="sw-accent"></div>
+      <div class="picker">
+        <input type="color" id="in-accent" value="#FC4C02" aria-label="Pick accent color" />
+        <input type="text" id="in-accent-hex" value="#FC4C02" maxlength="7" spellcheck="false" aria-label="Accent hex" />
+        <span class="contrast" id="ct-accent" title="Contrast of button text on accent (WCAG)"></span>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Sunrise canvas (light)</legend>
+      <div class="swatches swatches--canvas" id="sw-light"></div>
+      <div class="picker"><input type="color" id="in-light" value="#FFFFFF" aria-label="Light canvas color" /><input type="text" id="in-light-hex" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Light canvas hex" /></div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>06:15 canvas (dark)</legend>
+      <div class="swatches swatches--canvas" id="sw-dark"></div>
+      <div class="picker"><input type="color" id="in-dark" value="#0C0D0E" aria-label="Dark canvas color" /><input type="text" id="in-dark-hex" value="#0C0D0E" maxlength="7" spellcheck="false" aria-label="Dark canvas hex" /></div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Headline font</legend>
+      <div class="seg" id="seg-font">
+        <button type="button" data-v="Space Grotesk">Grotesk</button>
+        <button type="button" data-v="Archivo">Archivo</button>
+        <button type="button" data-v="Bricolage Grotesque">Bricolage</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Corners</legend>
+      <div class="seg" id="seg-radius">
+        <button type="button" data-v="0">Sharp</button>
+        <button type="button" data-v="12">Soft</button>
+        <button type="button" data-v="28">Round</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Preview mode</legend>
+      <div class="seg" id="seg-mode">
+        <button type="button" data-v="auto">Auto (sun)</button>
+        <button type="button" data-v="light">Sunrise</button>
+        <button type="button" data-v="dark">06:15</button>
+      </div>
+    </fieldset>
+
+    <div class="export">
+      <p class="mono muted small">EXPORT</p>
+      <div class="export__grid">
+        <button class="btn btn--accent" type="button" data-export="css">⬇ theme.css</button>
+        <button class="btn btn--ghost" type="button" data-export="json">⬇ tokens.json</button>
+        <button class="btn btn--ghost" type="button" data-export="copy">Copy CSS</button>
+        <button class="btn btn--ghost" type="button" data-export="link">Copy share link</button>
+        <button class="btn btn--ghost" type="button" data-export="poster">⬇ Run poster 4:5</button>
+        <button class="btn btn--ghost" type="button" data-export="story">⬇ Story 9:16</button>
+      </div>
+      <button class="link-btn" type="button" id="studio-reset">Reset to club defaults</button>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/time.js"></script>
+<script src="js/poster.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/app.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

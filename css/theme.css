@@ -1,0 +1,28 @@
+/* THE 6:ZH CLUB — brand tokens (exported from the Studio panel). */
+:root {
+  --accent: #FC4C02;
+  --accent-hover: #E04200;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(252, 76, 2, 0.12);
+  --tram: #0057A8;
+  --radius: 12px;
+  --font-display: "Space Grotesk";
+}
+:root[data-theme="light"] {
+  --bg: #FFFFFF;
+  --surface: #F5F5F3;
+  --elev: #EAEAE6;
+  --ink: #0B0B0B;
+  --muted: #575752;
+  --line: #DCDCD6;
+  --line-strong: #141414;
+}
+:root[data-theme="dark"] {
+  --bg: #0C0D0E;
+  --surface: #151719;
+  --elev: #1E2124;
+  --ink: #FFFFFF;
+  --muted: #A0A3A8;
+  --line: #2E3236;
+  --line-strong: #E8E8E8;
+}
