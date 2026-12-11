@@ -169,6 +169,11 @@
     $('#lampbar-meta').textContent = (lt.headlamp ? 'Dark until we finish · first light ' + T.hm(lt.civil) : 'Sunrise ' + T.hm(lt.rise) + ', during the run') + (until ? ' · every Tuesday until ' + until : '');
   }
 
+  // banner → open the winter FAQ answer
+  function openWinter() { var f = document.getElementById('faq-winter'); if (f) f.open = true; }
+  var lb = document.querySelector('.lampbar__in'); if (lb) lb.addEventListener('click', openWinter);
+  if (location.hash === '#faq-winter') openWinter();
+
   /* ---------- one logo at a time: the nav logo appears once the hero logo scrolls away ---------- */
   var heroLogo = document.querySelector('.logo--hero');
   if (heroLogo && 'IntersectionObserver' in window) {
