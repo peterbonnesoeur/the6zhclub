@@ -38,10 +38,11 @@
   /* ---------- fixed view: all routes, framed to the box ---------- */
   var allBox = union(D.routes.map(function (r) { return boxOf(r.d); }));
   function frame() {
-    var r = wrap.getBoundingClientRect(), a = r.width && r.height ? r.width / r.height : 4 / 3, pad = 140;
+    var r = wrap.getBoundingClientRect(), a = r.width && r.height ? r.width / r.height : 4 / 3, pad = 60;
     var w = allBox[2] - allBox[0] + pad * 2, h = allBox[3] - allBox[1] + pad * 2;
     if (w / h > a) h = w / a; else w = h * a;
-    var x = (allBox[0] + allBox[2]) / 2 - w / 2, y = (allBox[1] + allBox[3]) / 2 - h / 2;
+    if (w > D.w) { w = D.w; h = w / a; } if (h > D.h) { h = D.h; w = h * a; }
+    var x = Math.min(Math.max((allBox[0] + allBox[2]) / 2 - w / 2, 0), D.w - w), y = Math.min(Math.max((allBox[1] + allBox[3]) / 2 - h / 2, 0), D.h - h);
     svg.setAttribute('viewBox', [x, y, w, h].map(function (n) { return n.toFixed(1); }).join(' '));
   }
   frame();

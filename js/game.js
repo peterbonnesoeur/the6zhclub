@@ -263,10 +263,10 @@
       '<span class="mono muted small">DOOR SPLIT</span><div class="result__split">' + split.toFixed(2) + 's</div>' +
       (isPB ? '<span class="result__pb">NEW PERSONAL BEST</span>' : '<span class="mono muted small">PB ' + pb.toFixed(2) + 's</span>') + vs +
       '<p class="result__verdict">' + verdict + '</p>' +
-      '<div class="grades">' + r.grades.map(function (g) { return '<div><small>' + g.icon + '</small>' + g.grade + '</div>'; }).join('') + '</div>' +
+      '<div class="grades">' + r.grades.map(function (g) { return '<div>' + g.grade + '</div>'; }).join('') + '</div>' +
       '<div class="st__row"><button class="gbtn gbtn--go" data-act="share" type="button">Challenge friends ↗</button><button class="gbtn" data-act="save" type="button">Save story PNG ↓</button></div>' +
       '<div class="st__row" style="margin-top:10px"><button class="gbtn" data-act="copy" type="button">Copy challenge link</button><button class="gbtn" data-act="again" type="button">Run it back ↺</button></div>' +
-      '<p class="result__follow">Tag <b>@the6zhclub</b> in your story. <a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Follow us on Instagram ↗</a></p>' +
+      '<p class="result__follow">Posting to your story? Add a <b>link sticker</b> with your challenge link and tag <b>@the6zhclub</b>. <a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Follow us ↗</a></p>' +
       '</div><div id="story-slot"></div></div>');
     var sEl = stage.querySelector('.result__split');
     if (sEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

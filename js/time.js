@@ -107,6 +107,7 @@
 
   window.SixZH = window.SixZH || {};
   window.SixZH.time = {
+    schedule: SCHEDULE,
     SCHEDULE: SCHEDULE, TZ: TZ, parts: parts, zurich: zurich, nextRun: nextRun,
     sun: sun, sunFor: sunFor, light: light, runAt: runAt, isDarkNow: isDarkNow, hm: hm, pad: pad
   };

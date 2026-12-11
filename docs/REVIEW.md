@@ -57,3 +57,9 @@ Not checked live: the sandbox blocks Instagram, Strava, Linktree and Google, so 
 - A club site shouldn't look like one person's run log. Keep personal sharing to the game.
 - Socials need a reason to share (a score to beat) and a way back (the link); "share our run" alone isn't enough.
 - Keep the design tools (studio) out of the public site; review links should show exactly what visitors will see.
+
+## Status after the fixes (11 Dec, evening)
+
+Done: official logo in the repo (no more dependency on the GoDaddy site) · promo shown as "20% off Strava" without the code · follower and member counts read from `data/stats.json` · weekly refresh job · no yellow (headlamp in bone/ink) · coffee emoji and game emoji gauges replaced by words · one logo above the fold · tighter sections with 01–04 labels · map text aligned to the top, caption under a full-bleed map · sunrise chart swipes on phones · tap targets 44 px · game intro copy no longer repeated · "add a link sticker" hint after the game.
+
+Still open: items 13–14 (check link previews once live; lighter map data).

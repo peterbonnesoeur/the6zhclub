@@ -44,3 +44,22 @@ All paths are relative, so the same files work on a subpath, a subdomain or the 
 - **Post the run** (`#visual`, `js/visual.js` + `js/poster.js`): story 9:16, post 4:5 or square; styles Night trails, City map, Track; next run or a route recap. Uses the Studio colors.
   - *Share to Instagram* opens the phone share sheet (pick Instagram → Story/Post). Instagram has no web link that posts an image, so on a laptop it saves the PNG, copies the caption and opens instagram.com.
 - Leaflet is no longer used (`vendor/leaflet` removed).
+
+
+## Club numbers and special Tuesdays (`data/stats.json`)
+
+The page reads `data/stats.json` for the Instagram follower count, the Strava member count, special Tuesdays and break weeks. If the file can't be read, the page shows rounded fallbacks (7K+, 2,700+).
+
+`.github/workflows/stats.yml` refreshes it every Monday and commits it if anything changed. Each source runs only once its secrets exist (repo → Settings → Secrets and variables → Actions):
+
+| Secret | What it is |
+|---|---|
+| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | a Strava API app (strava.com/settings/api) |
+| `STRAVA_REFRESH_TOKEN` | refresh token of a club member who authorised that app (scope `read`) |
+| `IG_TOKEN`, `IG_USER_ID` | Instagram Graph API: the club account must be a Business/Creator account linked to a Facebook page |
+
+Without secrets nothing breaks; edit the JSON by hand instead.
+
+## Design studio
+
+Hidden from visitors. Open the site with `?studio` to show the color picker and exports.

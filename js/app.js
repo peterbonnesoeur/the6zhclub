@@ -125,7 +125,7 @@
       out += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + (bw - 3).toFixed(1) + '" height="' + (base - top).toFixed(1) + '" rx="2"><title>' +
         fmtDate(w.date, { day: 'numeric', month: 'short' }) + ': sunrise ' + w.label + (w.lamp ? ' · headlamp run' : '') + (w.off ? ' (no run)' : '') + '</title></rect>';
       if (w.lamp) out += '<circle class="lampdot" cx="' + (x + (bw - 3) / 2).toFixed(1) + '" cy="' + (top - 5).toFixed(1) + '" r="3"/>';
-      if (i === 0 || weeks[i - 1].mo !== w.mo) out += '<text x="' + x + '" y="' + (H - 8) + '">' + fmtDate(w.date, { month: 'short' }).toUpperCase() + '</text>';
+      if ((i === 0 || weeks[i - 1].mo !== w.mo) && x < W - 28) out += '<text x="' + x + '" y="' + (H - 8) + '">' + fmtDate(w.date, { month: 'short' }).toUpperCase() + '</text>';
     });
     out += '<line class="startline" x1="' + padL + '" x2="' + W + '" y1="' + startY + '" y2="' + startY + '"/>';
     out += '<rect x="' + (padL + 18) + '" y="' + (startY + 4) + '" width="86" height="16" rx="3" fill="var(--surface)"/>';
@@ -135,7 +135,25 @@
   renderSun();
 
   /* ---------- promo ---------- */
-  $('#copy-promo').addEventListener('click', function () { NS.copy('AGICHRISTINE', 'AGICHRISTINE copied: 20% off Strava'); });
+
+  /* ---------- live-ish numbers + calendar from data/stats.json (updated weekly by a GitHub Action) ---------- */
+  function compact(n) { return n >= 10000 ? Math.floor(n / 1000) + 'K' : n >= 1000 ? (Math.floor(n / 100) / 10).toFixed(1).replace('.0', '') + 'K' : String(n); }
+  fetch('data/stats.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) return;
+    var asOf = d.updated ? 'as of ' + new Date(d.updated + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    var ig = document.querySelector('[data-stat="instagram"]'), st = document.querySelector('[data-stat="strava"]');
+    if (ig && d.instagram && d.instagram.followers) { ig.textContent = compact(d.instagram.followers); ig.title = d.instagram.followers.toLocaleString('en') + ' ' + asOf; }
+    if (st && d.strava && d.strava.members) { st.textContent = d.strava.members.toLocaleString('en'); st.title = asOf; }
+    var S = T.schedule;
+    (d.events || []).forEach(function (e) { if (e.date && e.title) S.specials[e.date] = { title: e.title, note: e.note || '' }; });
+    (d.breaks || []).forEach(function (b) { if (S.breaks.indexOf(b) === -1) S.breaks.push(b); });
+  }).catch(function () {});
+
+  /* ---------- one logo at a time: the nav logo appears once the hero logo scrolls away ---------- */
+  var heroLogo = document.querySelector('.logo--hero');
+  if (heroLogo && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { root.classList.toggle('at-top', es[0].isIntersecting); }, { rootMargin: '-60px 0px 0px 0px' }).observe(heroLogo);
+  }
 
   /* ---------- active nav link ---------- */
   var links = document.querySelectorAll('.nav__links a');

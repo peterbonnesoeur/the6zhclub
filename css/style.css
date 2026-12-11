@@ -491,3 +491,44 @@ html:not(.dev-studio) .studio-open, html:not(.dev-studio) .studio, html:not(.dev
 @media (prefers-reduced-motion: reduce) { .game__sun, .steps::after { transition: none; } }
 .game[data-step="intro"] .stage::before { content: none; }
 @media (max-width: 640px) { .steps span { flex-direction: column; gap: 2px; align-items: center; font-size: .58rem; letter-spacing: .08em; } }
+
+/* ===== review fixes ===== */
+/* 4 · no third color: headlamp in bone/ink, not yellow */
+.lamp-badge { background: transparent; color: var(--ink); border: 1px solid currentColor; }
+#sun-svg .lampband { fill: var(--ink); opacity: .55; }
+#sun-svg .lampdot { fill: var(--ink); }
+/* 6 · one logo at a time */
+.nav .logo { transition: opacity .3s, transform .3s; }
+.at-top .nav .logo { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+/* 7 · tighter rhythm + section labels */
+.section { padding: clamp(56px, 7vw, 96px) 0; }
+.kicker { font: 600 .74rem/1 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+.h2 { margin-bottom: clamp(20px, 3vw, 36px); }
+/* 8 · map: text aligned to the top, caption under the map */
+.www { align-items: start; }
+.lockup { padding-top: 4px; }
+.map-cap { position: static; max-width: none; margin: 2px 0 0; font: 500 .85rem/1.4 Inter, sans-serif; color: var(--muted); }
+/* promo: a single tap, no code shown */
+a.promo { text-decoration: none; color: var(--ink); transition: border-color .2s, background .2s; justify-content: center; }
+a.promo:hover { border-style: solid; background: var(--surface); }
+a.promo b { font-size: 1.7rem; }
+.promo__go { color: var(--accent); font-weight: 600; margin-top: 6px; }
+/* gauges as words */
+.hud__gauges label { font: 600 .62rem Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+/* 10 · tap targets ≥ 44px */
+.btn--sm { --h: 44px; }
+.partners a { display: inline-block; padding: 12px 2px; margin: -12px 0; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.hud__btn { width: 44px; height: 44px; }
+@media (max-width: 640px) {
+  /* 9 · sunrise chart: swipe sideways instead of shrinking */
+  .sun-chart { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .sun-chart svg { width: 760px; max-width: none; }
+  .sun-chart figcaption { position: sticky; left: 0; max-width: calc(100vw - 32px); }
+  .sun-chart::before { content: "swipe →"; display: block; font: 600 .62rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; position: sticky; left: 0; }
+}
+.chip-btn { min-height: 44px; }
+.stats a { display: inline-flex; align-items: center; min-height: 44px; }
+.lockup p.kicker { font: 600 .74rem/1 Inter, sans-serif; font-stretch: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); padding: 0 0 14px; border: 0; display: block; }
+/* map data is portrait (central Zürich): keep the frame close to it so no empty bands show */
+.map { aspect-ratio: 1 / 1.08; }
