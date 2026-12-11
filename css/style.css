@@ -431,3 +431,15 @@ kbd { font: 600 .78em Inter, sans-serif; border: 1px solid var(--line); border-b
 @media (max-width: 980px) { .visual { grid-template-columns: 1fr; } .visual__frame { order: -1; min-height: 0; } .visual__frame canvas { max-height: 62vh; } }
 .profile__avatar.no-img img { display: none; }
 .profile__avatar.no-img::after { content: "6:ZH"; color: #ECE8DF; font: 800 1.05rem/1 Archivo, sans-serif; font-stretch: 75%; letter-spacing: -.02em; }
+
+/* design studio: dev-only (?studio) */
+html:not(.dev-studio) .studio-open, html:not(.dev-studio) .studio, html:not(.dev-studio) #studio-scrim { display: none !important; }
+@media (max-width: 640px) { html.dev-studio .dock { grid-template-columns: repeat(5, 1fr); } html:not(.dev-studio) .dock { grid-template-columns: repeat(4, 1fr); } }
+/* static map */
+.map { cursor: default; touch-action: auto; }
+.map-cap { position: absolute; left: 16px; top: 14px; margin: 0; max-width: 30ch; font: 500 .8rem/1.35 Inter, sans-serif; color: var(--muted); }
+.challenge { margin: 0 0 6px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: var(--radius); font: 500 .9rem/1.4 Inter, sans-serif; }
+.challenge b { color: var(--accent); }
+.result__follow { margin: 14px 0 0; font: 500 .85rem/1.4 Inter, sans-serif; color: var(--muted); }
+.result__follow a { color: var(--ink); }
+.result__pb { margin: 0 6px 6px 0; }

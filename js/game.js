@@ -86,6 +86,15 @@
     if (handlers[b.dataset.act]) handlers[b.dataset.act](b);
   });
 
+  /* ---------- challenge link: ...#beat=14.20 ---------- */
+  var bm = location.hash.match(/beat=(\d+(?:\.\d+)?)/), beat = bm ? parseFloat(bm[1]) : null;
+  function goPlay() { setTimeout(function () { var g = document.getElementById('play'); if (g) g.scrollIntoView(); }, 300); }
+  if (beat) goPlay();
+  window.addEventListener('hashchange', function () {
+    var m = location.hash.match(/beat=(\d+(?:\.\d+)?)/); if (!m) return;
+    beat = parseFloat(m[1]); if (document.querySelector('[data-act=start]')) intro(); goPlay();
+  });
+
   /* ---------- intro ---------- */
   function intro() {
     S = fresh(); handlers = {}; cancelAnimationFrame(raf); hud(); showBest();
@@ -93,6 +102,7 @@
       '<svg class="intro__art" viewBox="0 0 320 170" aria-hidden="true"><rect x="10" y="20" width="110" height="140" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="95" r="6" fill="currentColor"/>' +
       '<circle cx="230" cy="120" r="46" fill="var(--accent)"/><rect x="140" y="120" width="180" height="50" fill="var(--surface)"/><line x1="140" y1="120" x2="320" y2="120" stroke="currentColor" stroke-width="4"/>' +
       '<g stroke="var(--accent)" stroke-width="5" stroke-linecap="round"><line x1="230" y1="52" x2="230" y2="36"/><line x1="182" y1="72" x2="170" y2="60"/><line x1="278" y1="72" x2="290" y2="60"/></g></svg>' +
+      (beat ? '<p class="challenge">Challenge: someone got out the door in <b>' + beat.toFixed(2) + 's</b>. Beat it.</p>' : '') +
       '<h3 class="st__title">It\'s 05:45. Tram 11 leaves at 06:02.</h3>' +
       '<p class="st__hint">Kill the alarm, pull the perfect shot, eat smart, lace up, get out. Fastest door split wins.</p>' +
       '<div class="st__row"><button class="gbtn gbtn--go" data-act="start" type="button">Start · Space</button></div></div>');
@@ -242,19 +252,22 @@
         { icon: '👟', grade: grade(S.knots, 0, 1, 2) }
       ]
     };
-    var text = 'I got out the door in ' + split.toFixed(2) + 's: ' + verdict + '. Beat me at 05:45 → OUT THE DOOR! #SpeedUpYourSunrise @the6zhclub ' + location.href.split('#')[0] + '#play';
+    var link = location.href.split('#')[0].split('?')[0] + '#beat=' + split.toFixed(2);
+    var text = 'I got out the door in ' + split.toFixed(2) + 's: ' + verdict.toLowerCase() + '. beat my time 👉 ' + link + '\n#SpeedUpYourSunrise @the6zhclub';
+    var vs = beat ? (split < beat ? '<span class="result__pb">YOU BEAT ' + beat.toFixed(2) + 's</span>' : '<span class="mono muted small">TO BEAT: ' + beat.toFixed(2) + 's</span>') : '';
     render('<div class="result"><div>' +
       '<span class="mono muted small">DOOR SPLIT</span><div class="result__split">' + split.toFixed(2) + 's</div>' +
-      (isPB ? '<span class="result__pb">NEW PERSONAL BEST</span>' : '<span class="mono muted small">PB ' + pb.toFixed(2) + 's</span>') +
+      (isPB ? '<span class="result__pb">NEW PERSONAL BEST</span>' : '<span class="mono muted small">PB ' + pb.toFixed(2) + 's</span>') + vs +
       '<p class="result__verdict">' + verdict + '</p>' +
       '<div class="grades">' + r.grades.map(function (g) { return '<div><small>' + g.icon + '</small>' + g.grade + '</div>'; }).join('') + '</div>' +
-      '<div class="st__row"><button class="gbtn gbtn--go" data-act="share" type="button">Share to IG Story ↗</button><button class="gbtn" data-act="save" type="button">Save 9:16 PNG ↓</button></div>' +
-      '<div class="st__row" style="margin-top:10px"><button class="gbtn" data-act="copy" type="button">Copy caption</button><button class="gbtn" data-act="again" type="button">Run it back ↺</button></div>' +
+      '<div class="st__row"><button class="gbtn gbtn--go" data-act="share" type="button">Challenge friends ↗</button><button class="gbtn" data-act="save" type="button">Save story PNG ↓</button></div>' +
+      '<div class="st__row" style="margin-top:10px"><button class="gbtn" data-act="copy" type="button">Copy challenge link</button><button class="gbtn" data-act="again" type="button">Run it back ↺</button></div>' +
+      '<p class="result__follow">Tag <b>@the6zhclub</b> in your story. <a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Follow us on Instagram ↗</a></p>' +
       '</div><div id="story-slot"></div></div>');
     var cvP = NS.poster.gameStory(r).then(function (cv) { var slot = $('#story-slot'); if (slot) slot.appendChild(cv); return cv; });
     handlers.share = function () { cvP.then(function (cv) { return NS.poster.deliver(cv, '6zh-door-split.png', text, true); }).then(function (res) { if (res === 'downloaded') NS.toast('Saved: post it to your story'); }); };
     handlers.save = function () { cvP.then(function (cv) { return NS.poster.deliver(cv, '6zh-door-split.png', text, false); }).then(function () { NS.toast('PNG saved'); }); };
-    handlers.copy = function () { NS.copy(text, 'Caption copied for WhatsApp / Strava'); };
+    handlers.copy = function () { NS.copy(text, 'Challenge copied: paste it anywhere'); };
     handlers.again = handlers.space = start;
   }
 

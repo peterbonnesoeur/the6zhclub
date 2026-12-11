@@ -79,12 +79,6 @@
     NS.poster.download(new Blob([ics], { type: 'text/calendar' }), '6zh-tuesday.ics');
     NS.toast('Calendar file saved (repeats weekly)');
   });
-  $('#share-run-btn').addEventListener('click', function () {
-    var text = run.title + ' · ' + fmtDate(run.start, { weekday: 'long', day: 'numeric', month: 'long' }) + ' 06:15 at Bürkliplatz. Free, ±6 km, coffee @JUNG after. #SpeedUpYourSunrise';
-    var url = location.href.split('#')[0];
-    if (navigator.share) navigator.share({ title: 'THE 6:ZH CLUB', text: text, url: url }).catch(function () {});
-    else NS.copy(text + ' ' + url, 'Invite copied: paste it in WhatsApp');
-  });
 
   /* ---------- sunrise gap ---------- */
   function renderSun() {

@@ -267,7 +267,7 @@
     return ready(c).then(function () {
       ctx.fillStyle = c.dark; ctx.fillRect(0, 0, W, H);
       var list = pickRoutes('all');
-      if (list.length) { ctx.globalAlpha = 0.45; drawTrails(ctx, list, fitBox(routeBox(list), M, 620, W - 2 * M, 900), c, false); ctx.globalAlpha = 1; }
+      if (list.length) { ctx.globalAlpha = 0.18; drawTrails(ctx, list, fitBox(routeBox(list), M, 620, W - 2 * M, 900), c, false); ctx.globalAlpha = 1; }
       logo(ctx, M, M, 104, c.bone);
       caps(ctx, '05:45 → out the door', W - M, M + 34, 22, c.muted, 'right');
       caps(ctx, 'Door split', M, 430, 24, c.accent);
@@ -289,7 +289,8 @@
         ctx.fillStyle = 'rgba(236,232,223,.12)'; ctx.fillRect(300, y - 14, 708, 8);
         ctx.fillStyle = c.accent; ctx.fillRect(300, y - 14, 708 * b[1] / 100, 8);
       });
-      caps(ctx, '@the6zhclub · #SpeedUpYourSunrise', M, H - M, 22, c.bone);
+      caps(ctx, 'Beat my time · play at the6zhclub.com', M, H - M - 40, 22, c.bone);
+      caps(ctx, '@the6zhclub · #SpeedUpYourSunrise', M, H - M, 22, c.muted);
       vignette(ctx, W, H, 0.4); grain(ctx, W, H, 0.22);
       return cv;
     });

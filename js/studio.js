@@ -58,7 +58,8 @@
   var state = load();
   function load() {
     var s = Object.assign({}, DEFAULTS);
-    try { Object.assign(s, JSON.parse(localStorage.getItem('6zh-theme') || '{}')); } catch (e) {}
+    // saved tweaks only apply while iterating with ?studio; visitors always get the club defaults
+    if (document.documentElement.classList.contains('dev-studio')) { try { Object.assign(s, JSON.parse(localStorage.getItem('6zh-theme') || '{}')); } catch (e) {} }
     var m = location.hash.match(/theme=([^&]+)/);
     if (m) { try { Object.assign(s, JSON.parse(atob(decodeURIComponent(m[1])))); } catch (e) {} }
     return s;
