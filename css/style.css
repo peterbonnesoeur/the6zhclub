@@ -570,3 +570,9 @@ a.lampbar__in:hover .lampbar__msg { text-decoration: underline; text-decoration-
 .nav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 200px; background: var(--bg); pointer-events: none; }
 #next { scroll-margin-top: 16px; }
 .status[hidden], #ticket-note[hidden], #sun-tip[hidden] { display: none; }
+
+/* heat map: many Tuesday runs layered */
+#map-svg .m-glow path { fill: none; stroke: var(--map-route); stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; opacity: .035; }
+[data-theme="dark"] #map-svg .m-glow path { mix-blend-mode: screen; opacity: .05; }
+#map-svg .m-routes path { stroke-width: 6; opacity: .16; }
+[data-theme="dark"] #map-svg .m-routes path { opacity: .24; }

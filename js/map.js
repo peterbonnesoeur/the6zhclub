@@ -25,6 +25,8 @@
   [['green', 'm-green'], ['water', 'm-water'], ['waterline', 'm-wline'], ['path', 'm-path'], ['rail', 'm-rail'], ['tram', 'm-tram'], ['minor', 'm-minor'], ['major', 'm-major']]
     .forEach(function (l) { if (L[l[0]]) el('path', { d: L[l[0]], 'class': l[1] }, svg); });
   D.labels.forEach(function (lb) { var t = el('text', { x: lb[1], y: lb[2], 'class': 'm-label', 'text-anchor': 'middle' }, svg); t.textContent = lb[0]; });
+  var glow = el('g', { 'class': 'm-glow' }, svg);
+  D.routes.forEach(function (r) { el('path', { d: r.d }, glow); });
   var rg = el('g', { 'class': 'm-routes' }, svg);
   var routeEls = D.routes.map(function (r) { var p = el('path', { d: r.d }, rg); p.dataset.date = r.date; return p; });
   function pin(p, label, fill, dx, anchor) {
@@ -36,7 +38,8 @@
   pin(D.finish, '☕ JUNG', 'var(--ink)', -30, 'end');
 
   /* ---------- fixed view: all routes, framed to the box ---------- */
-  var allBox = union(D.routes.map(function (r) { return boxOf(r.d); }));
+  // frame the dense part of the heat map (central Zürich), not the longest outliers
+  var allBox = [650, 450, 3650, 3950];
   function frame() {
     var r = wrap.getBoundingClientRect(), a = r.width && r.height ? r.width / r.height : 4 / 3, pad = 60;
     var w = allBox[2] - allBox[0] + pad * 2, h = allBox[3] - allBox[1] + pad * 2;
