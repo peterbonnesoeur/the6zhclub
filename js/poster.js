@@ -341,15 +341,6 @@
   }
   /* "Share to Instagram": native share sheet on phones (pick Instagram → Story / Post / DM).
      Elsewhere: save the PNG, copy the caption, open Instagram. */
-  function shareToInstagram(cv, name, text) {
-    return deliver(cv, name, text, true).then(function (res) {
-      if (res === 'downloaded') {
-        if (NS.copy) NS.copy(text, 'Image saved, caption copied: post it on Instagram');
-        try { window.open('https://www.instagram.com/', '_blank', 'noopener'); } catch (e) {}
-      }
-      return res;
-    });
-  }
   function download(blob, name) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
@@ -357,5 +348,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
-  NS.poster = { render: render, caption: caption, gameStory: gameStory, deliver: deliver, shareToInstagram: shareToInstagram, download: download };
+  NS.poster = { render: render, caption: caption, gameStory: gameStory, deliver: deliver, download: download };
 })();

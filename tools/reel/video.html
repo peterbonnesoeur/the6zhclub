@@ -1,0 +1,128 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0a;--ink:#ece8df;--mut:#8f8a7f;--or:#FC4C02}
+html,body{margin:0;width:1080px;height:1920px;background:var(--bg);color:var(--ink);overflow:hidden;font-family:Inter,sans-serif}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}.scene.on{display:block}
+.disp{font-family:Archivo;font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.005em}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;font-size:26px;color:var(--mut)}
+.top{position:absolute;left:84px;right:84px;top:110px;display:flex;justify-content:space-between;z-index:5}
+.cap{position:absolute;left:84px;right:84px;bottom:230px;z-index:5}
+.cap .l{font-size:46px;line-height:1.2;font-weight:500}
+.cap .k{color:var(--or);margin-bottom:22px}
+.or{color:var(--or)}
+#grain{position:absolute;inset:-200px;z-index:50;opacity:.13;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:absolute;inset:0;z-index:49;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55))}
+#fade{position:absolute;inset:0;z-index:60;background:#000;opacity:0}
+/* map */
+#map{position:absolute;inset:0;width:1080px;height:1920px}
+#map .w{fill:#1f2327}#map .wl{fill:none;stroke:#1f2327;stroke-width:6}#map .g{fill:#171915}
+#map .ma{fill:none;stroke:#34332e;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+#map .mi{fill:none;stroke:#252420;stroke-width:5;stroke-linecap:round}#map .ra{fill:none;stroke:#3a3832;stroke-width:2}
+#map .rt{fill:none;stroke:var(--or);stroke-width:9;filter:drop-shadow(0 0 10px rgba(252,76,2,.5));stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:screen}
+#map .lb{font:italic 500 46px Inter;fill:#6f6a60;letter-spacing:.06em}
+.mapfade{position:absolute;inset:0;z-index:2;background:linear-gradient(rgba(11,11,10,.85),transparent 22%,transparent 58%,rgba(11,11,10,.96) 84%)}
+/* sun */
+#bars{position:absolute;left:84px;right:84px;top:820px;height:560px}
+#bars i{position:absolute;bottom:0;width:22px;background:#d9d4c8;border-radius:3px 3px 0 0}
+#bars i.dk{background:#3a3934}#bars i.now{background:var(--or)}
+#bars .line{position:absolute;left:-10px;right:-10px;border-top:3px dashed var(--or)}
+#bars .lab{position:absolute;right:0;font:700 24px 'JetBrains Mono';color:var(--or);letter-spacing:.1em;background:var(--bg);padding:4px 10px}
+/* tape */
+#tape{position:absolute;left:-200px;right:-200px;top:690px;height:540px;transform:rotate(-8deg);
+ background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 6px,transparent 6px 14px),linear-gradient(180deg,#d9dcdf,#9ea3a8 48%,#c9cdd1 52%,#e8eaec);border-top:10px solid var(--or);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden}
+#sheen{position:absolute;top:0;bottom:0;width:420px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent)}
+#tape .in{position:absolute;left:300px;top:130px;color:#0b0b0a}
+/* game */
+#gbox{position:absolute;left:110px;width:860px;top:230px;height:1180px;overflow:hidden;border-radius:22px;box-shadow:0 30px 120px rgba(0,0,0,.7)}#gimg{width:100%;display:block}
+.gmask{position:absolute;left:0;right:0;top:1180px;height:240px;z-index:3;background:linear-gradient(transparent,var(--bg))}
+</style></head><body>
+<div class="scene" id="s1">
+ <div class="top mono"><span>zürich</span><span>tuesday</span></div>
+ <div class="disp" id="clock" style="position:absolute;left:70px;top:610px;font-size:440px">06:14</div>
+ <div class="mono" id="secs" style="position:absolute;left:92px;top:1020px;font-size:44px;color:var(--or);letter-spacing:.1em">:58</div>
+ <div class="cap"><div class="l" id="c1">every tuesday.<br>before the city wakes up.</div></div>
+</div>
+<div class="scene" id="smap">
+ <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg><div class="mapfade"></div>
+ <div class="top mono"><span id="mk">06:15 · start</span><span>zürich</span></div>
+ <div class="cap"><div class="mono k" id="mapk">01 · the route</div><div class="disp" id="mapt" style="font-size:150px"></div></div>
+</div>
+<div class="scene" id="s5">
+ <div class="top mono"><span>02 · the sunrise</span><span>next 12 months</span></div>
+ <div class="disp" style="position:absolute;left:84px;top:300px;font-size:210px">you or<br><span class="or">the sun?</span></div>
+ <div id="bars"></div>
+ <div class="cap" style="bottom:300px"><div class="l" id="sunl"></div></div>
+</div>
+<div class="scene" id="s6">
+ <div class="top mono"><span>headlamp season</span><span>every tuesday</span></div>
+ <div id="tape"><div id="sheen"></div><div class="in"><div class="disp" style="font-size:122px">bring a light.<br>wear something<br>reflective.</div></div></div>
+</div>
+<div class="scene" id="s7">
+ <div class="top mono"><span>04 · the game</span><span>05:45 → out the door</span></div>
+ <div id="gbox"><img id="gimg"></div><div class="gmask"></div>
+ <div class="cap" style="bottom:200px"><div class="disp" style="font-size:150px">beat <span class="or">my time.</span></div><div class="mono" style="margin-top:28px">30 seconds · four stations · on the site</div></div>
+</div>
+<div class="scene" id="s8">
+ <div class="top mono"><span>the 6:zh club</span><span>#speedupyoursunrise</span></div>
+ <img src="logo.png" id="logo" style="position:absolute;left:84px;top:520px;width:640px">
+ <div class="cap"><div class="disp" style="font-size:150px">follow<br><span class="or">@the6zhclub</span></div>
+ <div class="mono" style="margin-top:46px;color:var(--ink)">tuesdays 06:15 · bürkliplatz · free</div>
+ <div class="mono" style="margin-top:16px">the6zhclub.com</div></div>
+</div>
+<div id="vig"></div><div id="grain"></div><div id="fade"></div>
+<script src="map-data.js"></script><script src="time.js"></script>
+<script>
+const B = 60/124*4, D = window.SixZH.mapData, T = window.SixZH.time;
+const $ = s => document.querySelector(s);
+const ease = k => k<0?0:k>1?1:1-Math.pow(1-k,3), clamp=(k)=>Math.max(0,Math.min(1,k)), lerp=(a,b,k)=>a+(b-a)*k;
+// ---- map
+const NS='http://www.w3.org/2000/svg', svg=$('#map');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+el('rect',{x:-6000,y:-6000,width:D.w+12000,height:D.h+12000,fill:'#121210'});
+[['green','g'],['water','w'],['waterline','wl'],['minor','mi'],['rail','ra'],['major','ma']].forEach(([k,c])=>D.layers[k]&&el('path',{d:D.layers[k],class:c}));
+D.labels.forEach(l=>{const t=el('text',{x:l[1],y:l[2],class:'lb','text-anchor':'middle'});t.textContent=l[0]});
+const routes=D.routes.map(r=>{const p=el('path',{d:r.d,class:'rt'});const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;return [p,L]});
+function pin(p,lab,fill,dx,anchor){const g=el('g',{});const ring=el('circle',{cx:p[0],cy:p[1],r:30,fill:'none',stroke:fill,'stroke-width':5},g);
+ el('circle',{cx:p[0],cy:p[1],r:22,fill:fill,stroke:'#121210','stroke-width':6},g);
+ const t=el('text',{x:p[0]+dx,y:p[1]+20,'text-anchor':anchor,style:'font:700 60px Inter;fill:#ece8df;paint-order:stroke;stroke:#121210;stroke-width:10px'},g);t.textContent=lab;return {g,ring}}
+const P1=pin(D.start,'Bürkliplatz','#FC4C02',44,'start'), P2=pin(D.finish,'☕ JUNG','#ece8df',-44,'end');
+function view(cx,cy,w){const h=w*1920/1080;cx=Math.max(w/2,Math.min(D.w-w/2,cx));cy=Math.max(h/2,Math.min(D.h-h/2,cy));svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))}
+const bx=(()=>{let b=[1e9,1e9,-1e9,-1e9];D.routes.forEach(r=>{const n=r.d.match(/-?\d+(\.\d+)?/g).map(Number);for(let i=0;i<n.length;i+=2){b[0]=Math.min(b[0],n[i]);b[2]=Math.max(b[2],n[i]);b[1]=Math.min(b[1],n[i+1]);b[3]=Math.max(b[3],n[i+1])}});return b})();
+const ALL=[2150,2350,3100];
+// ---- sun bars
+const bars=$('#bars'), N=26, H=560, y0=4.5, y1=8.5; const now=T.runAt(2026,12,15);
+const sun=[];for(let i=0;i<N;i++){const d=new Date(now.getTime()+i*14*864e5);const p=T.parts(d);const st=T.runAt(p.y,p.mo,p.d);const l=T.light(st);
+ const hh=(x)=>{const q=T.parts(x);return q.h+q.mi/60};sun.push({rise:hh(l.rise),dark:l.headlamp,i})}
+const W=912/N;sun.forEach((s,i)=>{const e=document.createElement('i');e.style.left=(i*W)+'px';e.style.width=(W-8)+'px';if(i===0)e.className='now';else if(!s.dark&&s.rise<6.25)e.className='dk';bars.appendChild(e);s.el=e});
+const ly=H*(6.25-y0)/(y1-y0);const line=document.createElement('div');line.className='line';line.style.bottom=ly+'px';bars.appendChild(line);
+const lab=document.createElement('div');lab.className='lab';lab.textContent='06:15 · we start';lab.style.bottom=(ly+14)+'px';bars.appendChild(lab);
+$('#sunl').innerHTML='today: '+Math.round((sun[0].rise-6.25)*60)+' min of darkness<br>before sunrise. <span class="or">headlamp season.</span>';
+// ---- render
+const SC=['#s1','#smap','#s5','#s6','#s7','#s8'];
+function show(id){SC.forEach(s=>$(s).classList.toggle('on',s===id))}
+function cap(el,txt){if(el.dataset.t!==txt){el.innerHTML=txt;el.dataset.t=txt}}
+window.render=function(t,frame){
+ $('#grain').style.transform=`translate(${(frame*73)%200-100}px,${(frame*131)%200-100}px)`;
+ const bar=t/B; $('#fade').style.opacity= t>26.4?clamp((t-26.4)/1.2):0;
+ if(bar<2){show('#s1');const s=Math.floor(bar*1.5);$('#clock').textContent=bar<1?'06:14':'06:15';$('#secs').textContent=bar<1?(bar<.5?':58':':59'):':00';
+  $('#clock').style.color=bar<1?'var(--ink)':'var(--ink)'; $('#secs').style.opacity=bar<1?1:clamp(1-(bar-1)*2);
+  $('#c1').style.opacity=ease((bar-.25)*2.5); $('#s1').style.transform=`scale(${1+bar*0.015})`;}
+ else if(bar<6){show('#smap');
+  const kS=bar-2; // 0..4
+  if(kS<1){const k=ease(kS);view(D.start[0],D.start[1]+200,lerp(1500,1250,kS));cap($('#mapt'),'we meet at<br><span class="or">bürkliplatz.</span>');cap($('#mapk'),'01 · the start');cap($('#mk'),'06:15 · start');}
+  else if(kS<3){const k=ease((kS-1)/2);view(lerp(D.start[0],ALL[0],k),lerp(D.start[1]+200,ALL[1],k),lerp(1250,ALL[2],k));cap($('#mapt'),'a new route.<br><span class="or">every tuesday.</span>');cap($('#mapk'),'02 · the routes');cap($('#mk'),routes.length+' past tuesdays');}
+  else {const k=ease(kS-3);view(lerp(ALL[0],D.finish[0],k),lerp(ALL[1],D.finish[1]+180,k),lerp(ALL[2],1400,k));cap($('#mapt'),'coffee at<br><span class="or">jung.</span>');cap($('#mapk'),'03 · the finish');cap($('#mk'),'±6 km · 6:00–6:30 /km');}
+  routes.forEach(([p,L],i)=>{const st=1+i*(1.3/routes.length), k=clamp((kS-st)/0.7);p.style.strokeDashoffset=L*(1-ease(k));p.style.opacity=k>=1?.32:.9});
+  const pulse=(bar*2)%1; P1.ring.setAttribute('r',30+pulse*40);P1.ring.setAttribute('opacity',1-pulse);
+  P2.g.style.opacity=kS<2.6?0:clamp((kS-2.6)*3); P2.ring.setAttribute('r',30+pulse*40);P2.ring.setAttribute('opacity',kS>3?1-pulse:0);}
+ else if(bar<8){show('#s5');const k=bar-6;sun.forEach((s,i)=>{const kk=ease((k-i*0.03)*1.6);s.el.style.height=(H*(s.rise-y0)/(y1-y0)*kk)+'px'});
+  $('#sunl').style.opacity=ease((k-.9)*3);}
+ else if(bar<9){show('#s6');const k=bar-8;$('#tape').style.transform=`rotate(-8deg) translateX(${lerp(-140,0,ease(k*2.2))}px)`;$('#sheen').style.left=lerp(-500,1600,clamp(k*1.3))+'px';}
+ else if(bar<11){show('#s7');const k=(bar-9)/2;const n=Math.min(302,Math.floor(lerp(0,302,clamp(k*1.08))));const src='game/'+String(n).padStart(4,'0')+'.png';
+  const im=$('#gimg');if(im.dataset.s!==src){im.src=src;im.dataset.s=src}}
+ else {show('#s8');const k=bar-11;$('#logo').style.opacity=ease(k*3);$('#s8 .cap').style.opacity=ease((k-.3)*3);}
+ const img=$('#gimg');return img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r});
+};
+document.fonts.ready.then(()=>window.ready=true);
+</script></body></html>

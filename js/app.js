@@ -153,14 +153,6 @@
     var dark = lt.state !== 'day', key = run.start.toISOString() + lt.state;
     bar.hidden = !dark; root.dataset.season = lt.headlamp ? 'headlamp' : dark ? 'reflective' : 'day';
     if (!dark || key === lampKey) return; lampKey = key;
-    // how long does this season last? walk forward Tuesday by Tuesday
-    var p = T.parts(run.start), last = null;
-    for (var w = 0; w < 30; w++) {
-      var d = new Date(Date.UTC(p.y, p.mo - 1, p.d + 7 * w)), st = T.light(T.runAt(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()));
-      if (lt.headlamp ? !st.headlamp : st.state === 'day') break;
-      last = d;
-    }
-    var until = last ? last.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
     $('#lampbar-tag').textContent = lt.headlamp ? 'Headlamp season' : 'Reflective season';
     $('#lampbar-msg').textContent = lt.headlamp ? 'Bring a light. Wear something reflective.' : 'Dark at the start. Wear something reflective.';
     $('#lampbar-meta').textContent = (lt.headlamp ? 'Dark until we finish · first light ' + T.hm(lt.civil) : 'Sunrise ' + T.hm(lt.rise) + ', during the run') + ' · every Tuesday';
