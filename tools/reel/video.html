@@ -41,7 +41,7 @@ html,body{margin:0;width:1080px;height:1920px;background:var(--bg);color:var(--i
  <div class="top mono"><span>zürich</span><span>tuesday</span></div>
  <div class="disp" id="clock" style="position:absolute;left:70px;top:610px;font-size:440px">06:14</div>
  <div class="mono" id="secs" style="position:absolute;left:92px;top:1020px;font-size:44px;color:var(--or);letter-spacing:.1em">:58</div>
- <div class="cap"><div class="l" id="c1">every tuesday.<br>before the city wakes up.</div></div>
+ <div class="cap"><div class="l" id="c1">Every Tuesday.<br>Before the city wakes up.</div></div>
 </div>
 <div class="scene" id="smap">
  <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg><div class="mapfade"></div>
@@ -91,13 +91,13 @@ function view(cx,cy,w){const h=w*1920/1080;cx=Math.max(w/2,Math.min(D.w-w/2,cx))
 const bx=(()=>{let b=[1e9,1e9,-1e9,-1e9];D.routes.forEach(r=>{const n=r.d.match(/-?\d+(\.\d+)?/g).map(Number);for(let i=0;i<n.length;i+=2){b[0]=Math.min(b[0],n[i]);b[2]=Math.max(b[2],n[i]);b[1]=Math.min(b[1],n[i+1]);b[3]=Math.max(b[3],n[i+1])}});return b})();
 const ALL=[2150,2350,3100];
 // ---- sun bars
-const bars=$('#bars'), N=26, H=560, y0=4.5, y1=8.5; const now=T.runAt(2026,12,15);
+const bars=$('#bars'), N=26, H=560, y0=4.5, y1=8.5; const now=T.nextRun(new Date()).start;
 const sun=[];for(let i=0;i<N;i++){const d=new Date(now.getTime()+i*14*864e5);const p=T.parts(d);const st=T.runAt(p.y,p.mo,p.d);const l=T.light(st);
  const hh=(x)=>{const q=T.parts(x);return q.h+q.mi/60};sun.push({rise:hh(l.rise),dark:l.headlamp,i})}
 const W=912/N;sun.forEach((s,i)=>{const e=document.createElement('i');e.style.left=(i*W)+'px';e.style.width=(W-8)+'px';if(i===0)e.className='now';else if(!s.dark&&s.rise<6.25)e.className='dk';bars.appendChild(e);s.el=e});
 const ly=H*(6.25-y0)/(y1-y0);const line=document.createElement('div');line.className='line';line.style.bottom=ly+'px';bars.appendChild(line);
-const lab=document.createElement('div');lab.className='lab';lab.textContent='06:15 · we start';lab.style.bottom=(ly+14)+'px';bars.appendChild(lab);
-$('#sunl').innerHTML='today: '+Math.round((sun[0].rise-6.25)*60)+' min of darkness<br>before sunrise. <span class="or">headlamp season.</span>';
+const lab=document.createElement('div');lab.className='lab';lab.textContent='06:15 · We start';lab.style.bottom=(ly+14)+'px';bars.appendChild(lab);
+$('#sunl').innerHTML='Next run: '+Math.round((sun[0].rise-6.25)*60)+' min of darkness<br>before sunrise. <span class="or">Headlamp season.</span>';
 // ---- render
 const SC=['#s1','#smap','#s5','#s6','#s7','#s8'];
 function show(id){SC.forEach(s=>$(s).classList.toggle('on',s===id))}

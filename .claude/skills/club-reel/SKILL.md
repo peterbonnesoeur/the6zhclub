@@ -10,4 +10,4 @@ Run `tools/reel/build.sh` (needs python3 with numpy+scipy, node with playwright,
 - `video.html`: every scene is drawn by `render(t, frame)`; scenes switch on bar boundaries. Captions live in its HTML.
 - `render.js`: screenshots each frame and pipes to ffmpeg with the music. `node render.js 0 4.2,16.9` renders stills only.
 
-House style (from the owner's feedback): no camera shake, flashes or hype edits; cuts on the beat; each shot at least one bar so captions can be read; phone 9:16 first; offer a few tune samples before changing the music; check stills before a full render.
+House style (from the owner's feedback): sentence-case captions (capital first letter); no camera shake, flashes or hype edits; cuts on the beat; each shot at least one bar so captions can be read; phone 9:16 first; offer a few tune samples before changing the music; check stills before a full render.
