@@ -74,7 +74,6 @@
     var t = tokens(state);
     styleEl.textContent = isDefault() ? '' : css(t);
     NS.themeState = state;
-    var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = state.accent;
     sync(t);
     save();
     document.dispatchEvent(new CustomEvent('6zh:theme'));
