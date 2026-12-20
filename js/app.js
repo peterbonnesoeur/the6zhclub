@@ -4,8 +4,8 @@
   var NS = window.SixZH, T = NS.time;
   var CONFIG = {
     beholdUrl: '', // e.g. 'https://feeds.behold.so/XXXX' to show real Instagram posts
-    start: { lat: 47.3663, lng: 8.5413, name: '06:15 · BÜRKLIPLATZ', url: 'https://maps.google.com/?q=B%C3%BCrkliplatz,+8001+Z%C3%BCrich' },
-    finish: { lat: 47.3702, lng: 8.5349, name: '@JUNG · GIPFELI', url: 'https://maps.google.com/?q=B%C3%A4ckerei+JUNG+Schanzengraben,+Z%C3%BCrich' }
+    start: { lat: 47.3663, lng: 8.5413, name: '06:15 · BÜRKLIPLATZ', url: 'https://www.google.com/maps/search/?api=1&query=B%C3%BCrkliplatz%2C%208001%20Z%C3%BCrich' },
+    finish: { lat: 47.3702, lng: 8.5349, name: '@JUNG · GIPFELI', url: 'https://www.google.com/maps/search/?api=1&query=B%C3%A4ckerei%20JUNG%20Schanzengraben%2C%20Z%C3%BCrich' }
   };
   var $ = function (s) { return document.querySelector(s); };
   var root = document.documentElement;
@@ -21,7 +21,8 @@
   var mode = root.dataset.mode || 'auto';
   function resolve() {
     root.dataset.theme = mode === 'auto' ? (T.isDarkNow() ? 'dark' : 'light') : mode;
-    $('#mode-label').textContent = mode === 'auto' ? 'Auto' : mode === 'light' ? 'Sunrise' : '06:15';
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = root.dataset.theme === 'light' ? '#EFEBE3' : '#0D0D0B';
+    $('#mode-label').textContent = mode === 'auto' ? 'Auto' : mode === 'light' ? 'Sunrise' : 'Dark';
     if (NS.syncModeSeg) NS.syncModeSeg(mode);
   }
   NS.setMode = function (m) {
@@ -66,14 +67,24 @@
 
   /* .ics for the next run */
   $('#ics-btn').addEventListener('click', function () {
-    var st = run.start, en = new Date(st.getTime() + 75 * 6e4);
-    var z = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//the6zhclub//site//EN', 'BEGIN:VEVENT',
-      'UID:' + run.key + '@the6zhclub.com', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(st), 'DTEND:' + z(en),
-      'SUMMARY:' + run.title + ' · THE 6:ZH CLUB', 'LOCATION:Bürkliplatz\\, 8001 Zürich',
-      'DESCRIPTION:±6 km at 6:00–6:30 /km. Finish @JUNG Schanzengraben. #SpeedUpYourSunrise',
-      'RRULE:FREQ=WEEKLY;BYDAY=TU', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    NS.poster.download(new Blob([ics], { type: 'text/calendar' }), '6zh-tuesday.ics');
+    var ymd = function (k) { return k.replace(/-/g, ''); };
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    var skip = T.SCHEDULE.breaks.filter(function (b) { return b > run.key; });
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//the6zhclub//site//EN', 'CALSCALE:GREGORIAN',
+      'BEGIN:VTIMEZONE', 'TZID:Europe/Zurich',
+      'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+      'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+      'END:VTIMEZONE', 'BEGIN:VEVENT',
+      'UID:tuesdays-' + run.key + '@the6zhclub.com', 'DTSTAMP:' + stamp,
+      'DTSTART;TZID=Europe/Zurich:' + ymd(run.key) + 'T061500', 'DTEND;TZID=Europe/Zurich:' + ymd(run.key) + 'T073000',
+      'RRULE:FREQ=WEEKLY;BYDAY=TU'].concat(skip.length ? ['EXDATE;TZID=Europe/Zurich:' + skip.map(function (k) { return ymd(k) + 'T061500'; }).join(',')] : [], [
+      'SUMMARY:' + T.SCHEDULE.title + ' · THE 6:ZH CLUB', 'LOCATION:Bürkliplatz\\, 8001 Zürich', 'GEO:47.3663;8.5413',
+      'DESCRIPTION:±6 km at 6:00–6:30 /km. Finish @JUNG Schanzengraben.',
+      'URL:https://the6zhclub.com/', 'END:VEVENT', 'END:VCALENDAR']).join('\r\n');
+    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); return;
+    }
+    NS.poster.download(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), '6zh-tuesday.ics');
     NS.toast('Calendar file saved (repeats weekly)');
   });
 
@@ -178,7 +189,7 @@
         links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['info', 'sunrise', 'map', 'crew', 'play'].forEach(function (id) { var el = document.getElementById(id); if (el) so.observe(el); });
+    ['next', 'sunrise', 'map', 'crew', 'play'].forEach(function (id) { var el = document.getElementById(id); if (el) so.observe(el); });
   }
 
   /* ---------- optional real Instagram feed (Behold.so) ---------- */

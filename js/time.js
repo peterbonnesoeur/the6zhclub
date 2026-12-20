@@ -13,7 +13,7 @@
     breaks: ['2026-12-22', '2026-12-29'],
     specials: {
       '2026-12-15': { title: 'Last Run of 2026', note: 'Final Tuesday of the year. Back on 5 January.' },
-      '2027-01-05': { title: 'Three Kings Day Run 👑', note: 'First run of 2027 · little New Year give-away · Dreikönigskuchen by @JUNG' }
+      '2027-01-05': { title: 'Three Kings Day Run', note: 'First run of 2027 · little New Year give-away · Dreikönigskuchen by @JUNG' }
     }
   };
 

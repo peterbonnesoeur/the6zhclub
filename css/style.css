@@ -239,7 +239,7 @@ kbd { font: 600 .78em Inter, sans-serif; border: 1px solid var(--line); border-b
 .game { position: relative; border: 1.5px solid var(--line); border-radius: calc(var(--radius) + 6px); background: var(--surface); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .game.shake { animation: shake .35s; }
 @keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
-.hud { display: grid; grid-template-columns: auto auto auto 1fr auto; gap: 18px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.hud { display: grid; grid-template-columns: auto auto auto 1fr auto auto; gap: 18px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .hud > div { display: flex; flex-direction: column; font-size: .65rem; letter-spacing: .1em; }
 .hud b { font-size: 1.2rem; letter-spacing: 0; }
 .hud__clock b { color: var(--accent); font-size: 1.5rem; }
@@ -408,7 +408,7 @@ kbd { font: 600 .78em Inter, sans-serif; border: 1px solid var(--line); border-b
 
 /* design studio: dev-only (?studio) */
 html:not(.dev-studio) .studio-open,html:not(.dev-studio) .studio,html:not(.dev-studio) #studio-scrim { display: none !important; }
-@media (max-width: 640px) { html.dev-studio .dock { grid-template-columns: repeat(5, 1fr); } html:not(.dev-studio) .dock { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px) { html.dev-studio .dock { grid-template-columns: repeat(6, 1fr); } html:not(.dev-studio) .dock { grid-template-columns: repeat(5, 1fr); } }
 /* static map */
 .map { cursor: default; touch-action: auto; }
 .map-cap { position: absolute; left: 16px; top: 14px; margin: 0; max-width: 30ch; font: 500 .8rem/1.35 Inter, sans-serif; color: var(--muted); }
@@ -467,7 +467,7 @@ html:not(.dev-studio) .studio-open,html:not(.dev-studio) .studio,html:not(.dev-s
 @media (max-width: 640px) { .steps span { flex-direction: column; gap: 2px; align-items: center; font-size: .58rem; letter-spacing: .08em; } }
 
 /* ===== review fixes ===== */
-/* 4 · no third color: headlamp in bone/ink { background: transparent; color: var(--ink); border: 1px solid currentColor; }
+/* 4 · no third color: headlamp in bone/ink */
 #sun-svg .lampband { fill: var(--ink); opacity: .55; }
 #sun-svg .lampdot { fill: var(--ink); }
 /* 6 · one logo at a time */
@@ -550,3 +550,73 @@ a.lampbar__in:hover .lampbar__msg { text-decoration: underline; text-decoration-
 #map-svg .m-routes path { stroke-width: 6; opacity: .16; }
 [data-theme="dark"] #map-svg .m-routes path { opacity: .24; }
 .profile__plat { font: 600 .68rem/1 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+/* tap targets ≥ 44px */
+.nav .logo { min-height: 44px; justify-content: center; }
+.partners a { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; text-align: center; }
+.footer__links a { display: inline-block; min-width: 44px; }
+
+/* ===== iPhone: safe areas (notch, Dynamic Island, home indicator, landscape) ===== */
+.nav { padding-top: env(safe-area-inset-top); }
+html { scroll-padding-top: calc(72px + env(safe-area-inset-top)); }
+#faq-winter { scroll-margin-top: calc(90px + env(safe-area-inset-top)); }
+.nav__inner { width: min(1240px, 100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+.wrap { width: min(1240px, 100% - 48px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+.toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+.game { overflow: clip; }
+.result .gbtn { white-space: nowrap; padding-inline: 12px; }
+.result__follow a { display: inline-flex; align-items: center; min-height: 44px; }
+.faq summary { min-height: 44px; align-items: center; }
+.faq details { padding: 6px 0; }
+.faq details[open] { padding-bottom: 16px; }
+.partners a, .footer__links a { padding-inline: 4px; }
+@media (hover: none), (pointer: coarse) { .kbd-hint { display: none; } }
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  .lampbar { margin-top: -28px; }
+  .hud__gauges { grid-column: 1 / 4; }
+  #g-mute { grid-column: 4; grid-row: 1; }
+  #g-restart { grid-column: 4; grid-row: 2; }
+}
+@media (min-width: 641px) and (max-width: 980px) { .nav__links { display: flex; margin-left: 0; } .nav__links a { padding-inline: 8px; } }
+
+/* ===== small iPhones ===== */
+.nw { white-space: nowrap; }
+.bio { text-wrap: balance; }
+.ticket__title,.st__hint,.map-cap,.partners,.result__verdict { text-wrap: balance; }
+.gbtn { white-space: nowrap; }
+.hud b { text-transform: none; }
+.hud > div { justify-content: flex-end; align-self: end; }
+#game { scroll-margin-top: -10px; } /* html scroll-padding already clears the header */
+.result { scroll-margin-top: 0; }
+#story-slot { padding: 6px; }
+@media (max-width: 640px) {
+  .stage { min-height: 0; padding: 16px 12px 18px; gap: 10px; }
+  .st__art { width: min(150px, 40vw); }
+  .shoe { width: min(220px, 60vw); }
+  .window { height: 40px; }
+  .st__title { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+  .logo--hero .logo__img { height: 48px; width: auto; }
+  .hero__title { font-size: clamp(2.8rem, 13vw, 3.6rem); margin-top: 12px; }
+  .dock { background: #0D0D0B; }
+  .trk-nums { display: none; }
+  .steps span, .dock a, .dock button, .hud__gauges label { font-size: .7rem; letter-spacing: .06em; }
+  .at-top .nav .logo { opacity: 1; transform: none; pointer-events: auto; }
+  .logo--hero { display: none; }
+}
+@media (max-width: 380px) { .gbtn { font-size: 1rem; padding: 0 10px; } }
+@media (max-width: 360px) {
+  .result .st__row { flex-direction: column; }
+  .result .gbtn { max-width: none; width: 100%; }
+  .result canvas { transform: none; }
+}
+@media (max-width: 640px) {
+  .countdown span, .stats dt, .sun-facts dt, .ticket__head span, .lockup p span, .profile__plat, .map-attr { font-size: .7rem; }
+}
+/* while a run is on, the dock steps aside so the controls get the whole screen */
+@media (max-width: 640px) { .dock { transition: transform .25s, opacity .25s; } .is-playing .dock { transform: translateY(140%); opacity: 0; pointer-events: none; } }
+/* room to park the game under the header even though it sits near the end of the page */
+@media (max-width: 640px) { .is-playing body { padding-bottom: 70vh; } }
+@media (max-width: 640px) and (max-height: 700px) { .steps { display: none; } .st__art { width: min(110px, 32vw); } .shoe { width: min(180px, 50vw); } }
+.is-playing, .is-playing body { overflow-anchor: none; }
+@media (max-width: 640px) and (max-height: 700px) { .cup-meter { width: 100px; height: 140px; } }

@@ -348,5 +348,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
-  NS.poster = { render: render, caption: caption, gameStory: gameStory, deliver: deliver, download: download };
+  NS.poster = { render: render, caption: caption, gameStory: gameStory, deliver: deliver, download: download, toFile: toFile };
 })();

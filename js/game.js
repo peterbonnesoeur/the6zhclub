@@ -32,6 +32,7 @@
     alarm: function () { beep(1760, .06, 'square', .05); beep(1760, .06, 'square', .05, .1); }
   };
   function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+  $('#g-restart').addEventListener('click', function () { cancelAnimationFrame(raf); humOff(); start(); });
   $('#g-mute').addEventListener('click', function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; humOff(); });
 
   /* ---------- state ---------- */
@@ -61,7 +62,7 @@
     var tram = document.querySelector('.tram');
     if (tram) tram.style.left = (105 - Math.min(1, Math.max(0, (e - 8) / 18)) * 150) + '%';
   }
-  function loop() { hud(); if (S.t0 && !S.done) raf = requestAnimationFrame(loop); }
+  function loop() { hud(); var on = !!(S.t0 && !S.done); document.documentElement.classList.toggle('is-playing', on); if (on) raf = requestAnimationFrame(loop); }
   function showBest() { var b = best(); $('#g-best').textContent = b ? b.toFixed(2) + 's' : '—'; }
 
   function callout(txt) {
@@ -109,27 +110,28 @@
       (beat ? '<p class="challenge">Challenge: someone got out the door in <b>' + beat.toFixed(2) + 's</b>. Beat it.</p>' : '') +
       '<h3 class="st__title">It\'s 05:45. Tram 11 leaves at 06:02.</h3>' +
       '<p class="st__hint">Kill the alarm, pull the perfect shot, eat smart, lace up, get out. Fastest door split wins.</p>' +
-      '<div class="st__row"><button class="gbtn gbtn--go" data-act="start" type="button">Start · Space</button></div></div>');
+      '<div class="st__row"><button class="gbtn gbtn--go" data-act="start" type="button">Start<span class="kbd-hint"> · Space</span></button></div></div>');
     handlers.start = handlers.space = start;
   }
   function start() {
     ctx(); S = fresh(); S.t0 = performance.now(); loop(); station0();
+    if (matchMedia('(max-width: 640px)').matches) $('#game').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   /* ---------- 1. alarm ---------- */
   function station0() {
     S.step = 0; handlers = {}; callout('KILL ALARM!');
-    var alarmT = setInterval(function () { if (S.step === 0) sfx.alarm(); else clearInterval(alarmT); }, 450);
+    var run = S, alarmT = setInterval(function () { if (S === run && S.step === 0) sfx.alarm(); else clearInterval(alarmT); }, 450);
     function draw() {
       var flip = S.smash % 2 === 1;
-      var kill = '<button class="gbtn gbtn--go" data-act="kill" type="button">KILL ALARM! ' + (3 - S.smash) + '×</button>';
-      var snooze = '<button class="gbtn gbtn--bait" data-act="snooze" type="button">Snooze +9m 😴</button>';
+      var kill = '<button class="gbtn gbtn--go" data-act="kill" type="button">KILL ×' + (3 - S.smash) + '</button>';
+      var snooze = '<button class="gbtn gbtn--bait" data-act="snooze" type="button">Snooze +9m</button>';
       render('<div class="st"><svg class="st__art" viewBox="0 0 200 200" aria-hidden="true">' +
         '<path class="wave" d="M30 60 Q18 90 30 120"/><path class="wave" d="M170 60 Q182 90 170 120"/><path class="wave" d="M14 50 Q-2 90 14 130" style="animation-delay:.2s"/><path class="wave" d="M186 50 Q202 90 186 130" style="animation-delay:.2s"/>' +
         '<g class="alarm-ring"><circle cx="100" cy="110" r="58" fill="var(--bg)" stroke="currentColor" stroke-width="6"/><circle cx="62" cy="52" r="16" fill="var(--accent)"/><circle cx="138" cy="52" r="16" fill="var(--accent)"/>' +
         '<line x1="100" y1="110" x2="100" y2="76" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="110" x2="124" y2="122" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>' +
         '<text x="100" y="150" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="16" fill="currentColor">05:45</text></g></svg>' +
-        '<h3 class="st__title">Smash it. Three times.</h3><p class="st__hint">Snooze costs you +3.0s. Tap or <kbd>Space</kbd>.</p>' +
+        '<h3 class="st__title">Smash it. Three times.</h3><p class="st__hint">Snooze costs you +3.0s. Tap<span class="kbd-hint"> or <kbd>Space</kbd></span>.</p>' +
         '<div class="st__row">' + (flip ? snooze + kill : kill + snooze) + '</div></div>');
     }
     handlers.kill = handlers.space = function () {
@@ -144,7 +146,7 @@
   function station1() {
     S.step = 1; handlers = {}; callout('PULL SHOT!');
     render('<div class="st"><div class="cup-wrap"><div class="cup-meter"><div class="cup-meter__sweet"></div><div class="cup-meter__fill" id="fill"></div></div><b class="cup-pct mono" id="pct">0%</b></div>' +
-      '<h3 class="st__title">Hold to pour. Release in the crema zone.</h3><p class="st__hint">Sweet spot 62–84%. Hold the button or <kbd>Space</kbd>.</p>' +
+      '<h3 class="st__title">Hold to pour. Release in the crema zone.</h3><p class="st__hint">Sweet spot 62–84%. Hold the button<span class="kbd-hint"> or <kbd>Space</kbd></span>.</p>' +
       '<div class="st__row"><button class="gbtn gbtn--go" id="pour" type="button">HOLD TO POUR ☕</button></div></div>');
     var fill = 0, holding = false, last = 0, fr = null, finished = false;
     var fillEl = $('#fill'), pct = $('#pct'), btn = $('#pour');
@@ -163,7 +165,7 @@
       if (fill < 62) { S.caf = 45; S.cGrade = 'C'; NS.toast('Under-extracted: weak shot'); sfx.bad(); }
       else if (fill <= 84) { S.caf = 95; S.cGrade = 'A'; NS.toast('Perfect crema ✨'); sfx.good(); }
       else { S.caf = 100; S.stom -= 22; S.cGrade = 'B'; NS.toast('Over-extracted: jittery stomach'); shake(); sfx.bad(); }
-      setTimeout(station2, 550);
+      var run = S; setTimeout(function () { if (S === run) station2(); }, 550);
     }
     btn.addEventListener('pointerdown', function (e) { e.preventDefault(); btn.setPointerCapture && btn.setPointerCapture(e.pointerId); down(); });
     btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
@@ -192,7 +194,7 @@
       else if (!eat && !good) { S.eatRight++; sfx.combo(S.eatRight); }
       else { sfx.snap(); }
       S.fi++;
-      if (S.fi >= 4) setTimeout(station3, 250); else draw();
+      if (S.fi >= 4) { var run = S; setTimeout(function () { if (S === run) station3(); }, 250); } else draw();
     }
     handlers.left = function () { choose(true); }; handlers.right = function () { choose(false); };
     draw();
@@ -206,7 +208,7 @@
     render('<div class="st"><div class="window" aria-hidden="true"><div class="tram">11 · 06:02 BÜRKLI</div></div>' +
       '<svg class="shoe" viewBox="0 0 300 150" aria-hidden="true"><path d="M30 92 Q40 40 110 40 L150 40 Q170 42 190 60 Q240 74 268 90 Q284 100 276 112 L40 112 Q26 108 30 92 Z" fill="var(--bg)" stroke="currentColor" stroke-width="5"/>' +
       '<path d="M28 112 L278 112 Q284 132 258 136 L56 136 Q24 134 28 112 Z" fill="var(--accent)" stroke="currentColor" stroke-width="4"/>' + laces + '</svg>' +
-      '<h3 class="st__title" id="lace-title">Alternate: pull left, pull right.</h3><p class="st__hint" id="lace-hint"><kbd>A</kbd>/<kbd>←</kbd> and <kbd>D</kbd>/<kbd>→</kbd>. Same side twice = knot.</p>' +
+      '<h3 class="st__title" id="lace-title">Alternate: pull left, pull right.</h3><p class="st__hint" id="lace-hint"><span class="kbd-hint"><kbd>A</kbd>/<kbd>←</kbd> and <kbd>D</kbd>/<kbd>→</kbd>. </span>Same side twice = knot.</p>' +
       '<div class="st__row" id="lace-row"><button class="gbtn" data-act="left" type="button">← PULL L</button><button class="gbtn" data-act="right" type="button">PULL R →</button></div></div>');
     function pull(side) {
       if (S.lastSide === side) { S.knots++; penalty(0.5, 'Knot! +0.5s'); return; }
@@ -216,11 +218,11 @@
     }
     handlers.left = function () { pull('L'); }; handlers.right = function () { pull('R'); };
   }
-  var SEQ = [['peaq', 'PEAQ 💧'], ['keys', 'KEYS 🔑'], ['door', 'DOOR 🚪']];
+  var SEQ = [['peaq', '💧 PEAQ'], ['keys', '🔑 KEYS'], ['door', '🚪 DOOR']];
   function sequence() {
     handlers = {}; callout('GRAB & GO!');
     $('#lace-title').textContent = 'Grab, grab, go.';
-    $('#lace-hint').innerHTML = 'In order: PEAQ → KEYS → DOOR. Tap or <kbd>Space</kbd>.';
+    $('#lace-hint').innerHTML = 'In order: PEAQ → KEYS → DOOR<span class="kbd-hint">. Tap or <kbd>Space</kbd></span>.';
     var order = shuffle(SEQ);
     $('#lace-row').innerHTML = order.map(function (s) { return '<button class="gbtn" data-act="seq" data-k="' + s[0] + '" type="button">' + s[1] + '</button>'; }).join('');
     function hit(k) {
@@ -237,7 +239,7 @@
   /* ---------- result ---------- */
   function grade(n, a, b, c) { return n <= a ? 'A' : n <= b ? 'B' : n <= c ? 'C' : 'D'; }
   function finish() {
-    var split = elapsed(); S.done = true; handlers = {}; cancelAnimationFrame(raf); hud();
+    var split = elapsed(); S.done = true; document.documentElement.classList.remove('is-playing'); handlers = {}; cancelAnimationFrame(raf); hud();
     sfx.bell(); buzz([30, 60, 30]); callout('DING DING!');
     var pb = best(), isPB = !pb || split < pb;
     if (isPB) try { localStorage.setItem(PB_KEY, split.toFixed(2)); } catch (e) {}
@@ -256,27 +258,27 @@
         { icon: '👟', grade: grade(S.knots, 0, 1, 2) }
       ]
     };
-    var link = location.href.split('#')[0].split('?')[0] + '#beat=' + split.toFixed(2);
-    var text = 'I got out the door in ' + split.toFixed(2) + 's: ' + verdict.toLowerCase() + '. beat my time 👉 ' + link + '\n#SpeedUpYourSunrise @the6zhclub';
-    var vs = beat ? (split < beat ? '<span class="result__pb">YOU BEAT ' + beat.toFixed(2) + 's</span>' : '<span class="mono muted small">TO BEAT: ' + beat.toFixed(2) + 's</span>') : '';
+        var vs = beat ? (split < beat ? '<span class="result__pb">YOU BEAT ' + beat.toFixed(2) + 's</span>' : '<span class="mono muted small">TO BEAT: ' + beat.toFixed(2) + 's</span>') : '';
     render('<div class="result"><div>' +
       '<span class="mono muted small">DOOR SPLIT</span><div class="result__split">' + split.toFixed(2) + 's</div>' +
       (isPB ? '<span class="result__pb">NEW PERSONAL BEST</span>' : '<span class="mono muted small">PB ' + pb.toFixed(2) + 's</span>') + vs +
       '<p class="result__verdict">' + verdict + '</p>' +
       '<div class="grades">' + r.grades.map(function (g) { return '<div>' + g.grade + '</div>'; }).join('') + '</div>' +
-      '<div class="st__row"><button class="gbtn gbtn--go" data-act="share" type="button">Challenge friends ↗</button><button class="gbtn" data-act="save" type="button">Save story PNG ↓</button></div>' +
-      '<div class="st__row" style="margin-top:10px"><button class="gbtn" data-act="copy" type="button">Copy challenge link</button><button class="gbtn" data-act="again" type="button">Run it back ↺</button></div>' +
-      '<p class="result__follow">Posting to your story? Add a <b>link sticker</b> with your challenge link and tag <b>@the6zhclub</b>. <a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Follow us ↗</a></p>' +
+      '<div class="st__row"><button class="gbtn gbtn--go" data-act="share" type="button">Share my result ↗</button><button class="gbtn" data-act="again" type="button">Try again ↺</button></div>' +
+      '<p class="result__follow"><a href="https://www.instagram.com/the6zhclub" target="_blank" rel="noopener">Tag @the6zhclub ↗</a></p>' +
       '</div><div id="story-slot"></div></div>');
+    var resEl = stage.querySelector('.result'); if (resEl) resEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
     var sEl = stage.querySelector('.result__split');
     if (sEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var t0 = performance.now();
       (function roll(now) { var k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); sEl.textContent = (split * e).toFixed(2) + 's'; if (k < 1) requestAnimationFrame(roll); })(t0);
     }
-    var cvP = NS.poster.gameStory(r).then(function (cv) { var slot = $('#story-slot'); if (slot) slot.appendChild(cv); return cv; });
-    handlers.share = function () { cvP.then(function (cv) { return NS.poster.deliver(cv, '6zh-door-split.png', text, true); }).then(function (res) { if (res === 'downloaded') NS.toast('Saved: post it to your story'); }); };
-    handlers.save = function () { cvP.then(function (cv) { return NS.poster.deliver(cv, '6zh-door-split.png', text, false); }).then(function () { NS.toast('PNG saved'); }); };
-    handlers.copy = function () { NS.copy(text, 'Challenge copied: paste it anywhere'); };
+    /* the file is ready before the tap: iOS only opens the share sheet straight from a tap */
+    var file = null, cvP = NS.poster.gameStory(r).then(function (cv) { var slot = $('#story-slot'); if (slot) slot.appendChild(cv); return NS.poster.toFile(cv, '6zh-door-split.png'); }).then(function (f) { file = f; return f; });
+    handlers.share = function () {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      cvP.then(function (f) { NS.poster.download(f, f.name); NS.toast('Image saved: post it to your story'); });
+    };
     handlers.again = handlers.space = start;
   }
 
